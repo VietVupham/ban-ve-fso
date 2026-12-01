@@ -15,3 +15,4 @@ Có trợ lý hỏi đáp 💬 ở góc phải: hỏi về bản vẽ, BPTC và 
 2026-11-26 chat v4: robot kéo được, lời chào, ba chấm, trả lời ngắn, bỏ giới hạn từng máy; sw bv-v37
 2026-12-01 Cập nhật: QR đợt 9 (+399 tem), BPTC 031.A/032.A/033.A/034/035, shop sàn + dầm Zone 3 (bản duyệt), ĐH-009, báo cáo ngày 27/11–1/12; sw bv-v38
 2026-12-01 QR: tem tầng 1 (đợt 8-9) luôn mở mặt bằng tầng 1; sàn TC/chân kê/đai dầm GC có ghim theo Zone; sửa vị trí HB2.3; sw bv-v39
+2026-12-01 QR v24: hiện số bản để kiểm tra cache; sw bv-v40
