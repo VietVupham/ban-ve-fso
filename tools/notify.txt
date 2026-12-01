@@ -17,3 +17,4 @@ Có trợ lý hỏi đáp 💬 ở góc phải: hỏi về bản vẽ, BPTC và 
 2026-12-01 QR: tem tầng 1 (đợt 8-9) luôn mở mặt bằng tầng 1; sàn TC/chân kê/đai dầm GC có ghim theo Zone; sửa vị trí HB2.3; sw bv-v39
 2026-12-01 QR v24: hiện số bản để kiểm tra cache; sw bv-v40
 2026-12-01 QR v25: tem đai cột tròn D1000/D1800/D2000/D2500 có ghim trên mặt bằng tầng 1; sw bv-v41
+2026-12-01 QR v26: ghim cột ghi tên cột P-C… theo bản thiết kế; sw bv-v42
