@@ -13,3 +13,4 @@ Có trợ lý hỏi đáp 💬 ở góc phải: hỏi về bản vẽ, BPTC và 
 2026-11-26 chat.js v2: AI timeout 16s; sw bv-v35
 2026-11-26 chat.js v3: nhận trích dẫn 【n】; sw bv-v36
 2026-11-26 chat v4: robot kéo được, lời chào, ba chấm, trả lời ngắn, bỏ giới hạn từng máy; sw bv-v37
+2026-12-01 Cập nhật: QR đợt 9 (+399 tem), BPTC 031.A/032.A/033.A/034/035, shop sàn + dầm Zone 3 (bản duyệt), ĐH-009, báo cáo ngày 27/11–1/12; sw bv-v38
