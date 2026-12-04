@@ -34,3 +34,8 @@ Nguồn ranh Zone: BPTC cốp pha dầm sàn T1 (MOS.029) trang "Mặt bằng ch
 
 ## QUY TẮC AN TOÀN: tầng 1 ≠ hầm B1
 Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầu "L1." thì `findDetail()` (qr/index.html) chỉ được lấy chi tiết có `floor:'L1'`. Khi nhập bản vẽ shop tầng 1 phải gắn `floor:'L1'` cho từng trang chi tiết; tuyệt đối không dùng chi tiết hầm B1 cho tem tầng 1.
+
+## Cập nhật theo lịch (từ 4/12/2026)
+- Script từng đợt đã dùng nằm ở `tools/pipeline/` (add_z3, build_bptc_dec, build_order, fix_t1, fix_col/colpin, qtest…). Chúng sửa tay theo từng đợt; dùng làm mẫu, đổi tên file/mã tài liệu rồi chạy.
+- Tác vụ theo lịch 7h & 13h (Asia/Saigon): so danh sách file trong Drive (`FSO-QLTK`) với `tools/manifest.json`; có file mới/đổi thì chạy quy trình ở trên, tăng `V` sw.js, ghi `notify.txt`, push, báo kết quả. Không có thay đổi thì chỉ báo "không có file mới".
+- Sổ theo dõi thiết kế: DỮ LIỆU đồng bộ bởi 2 tác vụ email 7h/13h (RPC sync_docs). MÃ (RELEASES…) phải build lại vào repo `so-thiet-ke` và tăng `stk-vN` khi artifact đổi mã (hiện stk-v7).
