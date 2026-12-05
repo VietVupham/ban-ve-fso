@@ -118,6 +118,7 @@ body.dro #dr{transform:none}body.dro #drb{opacity:1;pointer-events:auto}
 #vdl{flex:none;border:0;border-radius:8px;background:#e2f2fc;color:#0b2c35;font-weight:700;font-size:13px;padding:9px 11px}
 body.dept .tabs,body.dept #sf{display:none}body.dept .hr{margin-bottom:0}body.dept #app{padding:0}#tdf{display:block;width:100%;height:calc(100dvh - 78px);border:0;background:#fff}.tdo{position:fixed;right:10px;bottom:10px;background:rgba(15,58,71,.92);color:#fff;border-radius:20px;padding:8px 13px;font-size:12.5px;text-decoration:none;z-index:5}.gd{padding:14px 12px 40px}.gd h2{margin:4px 0}.gs{color:var(--mute);margin:0 0 12px;font-size:13.5px}.gi{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.gi summary{padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}.gi summary::-webkit-details-marker{display:none}.gi div{padding:0 14px 12px;font-size:14px;line-height:1.55}.gi div p{margin:6px 0}.gi ul{margin:6px 0;padding-left:20px}.gi li{margin:3px 0}.soon{text-align:center;padding:60px 20px;color:var(--mute)}.soon .ic{font-size:48px}.soon h2{color:var(--fg,inherit);margin:10px 0 6px}
 .dh{display:flex;align-items:center;gap:10px}#hm{border:0;background:var(--accbg);border-radius:10px;font-size:20px;width:40px;height:40px;cursor:pointer;flex:none}.dh .dt{display:flex;flex-direction:column}.pj{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}.pj .ic{font-size:34px}.pj b{font-size:16px;display:block}.pj small{color:var(--mute)}.gate{max-width:360px;margin:50px auto;text-align:center;padding:0 16px}.gate .ic{font-size:44px}.gate input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--card);color:inherit}.gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.gate .er{color:#c0392b;min-height:20px;font-size:13.5px}details.flt{margin:8px 0}details.flt>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;list-style:none}details.flt>summary::-webkit-details-marker{display:none}details.flt>summary small{font-weight:400;color:var(--mute)}
+#qro{position:fixed;inset:0;z-index:60;background:#0b2c35;transform:translateY(100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}#qro.on{transform:none;visibility:visible;transition:transform .28s ease}#qro iframe{width:100%;height:100%;border:0;background:#fff}#qro .ql{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;pointer-events:none;opacity:.8}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -148,6 +149,7 @@ body.dept .tabs,body.dept #sf{display:none}body.dept .hr{margin-bottom:0}body.de
 <div id="pp"><div class="bx"><h3>🔔 Bật thông báo?</h3><p>Nhận thông báo ngay trên điện thoại khi có <b>bản vẽ shop / biện pháp thi công mới</b>. Có thể tắt bất cứ lúc nào trong cài đặt máy.</p><button class="y" id="ppy" type="button">Bật thông báo</button><button class="n" id="ppn" type="button">Để sau</button></div></div>
 <main id="app"><div class="empty">Đang tải dữ liệu…</div></main>
 
+<div id="qro"><div class="ql">Đang mở Tra thép QR…</div></div>
 <div id="ov"><div class="bx" id="ovb"></div></div>
 <div id="v" role="dialog" aria-modal="true">
   <div class="vt"><button class="x" id="vx" aria-label="Đóng">✕</button><div class="tt"><b id="vtt"></b><span id="vts"></span></div><button id="vdl" type="button" aria-label="Tải PDF">⬇ PDF</button><button id="vqr" style="display:none;flex:none;border:0;border-radius:8px;background:#e2f2fc;color:#0b2c35;font-weight:700;font-size:13px;padding:9px 11px;line-height:1.15">↩ Tra thép<br>QR</button></div>
@@ -284,7 +286,7 @@ function zoomAt(f,cx,cy){ const n=Math.min(Math.max(V.sc*f,V.fit*.9),V.fit*12); 
   st.addEventListener('dblclick',e=>{const r=st.getBoundingClientRect(); if(V.sc>V.fit*1.5)fit(); else zoomAt(3,e.clientX-r.left,e.clientY-r.top);});
 })();
 $('#vx').onclick=closeViewer;
-if(/[?&]from=qr/.test(location.search)){$('#vqr').style.display='block';$('#vqr').onclick=()=>{location.href='qr/index.html?app=1&back=1'};}
+if(/[?&]from=qr/.test(location.search)){$('#vqr').style.display='block';$('#vqr').onclick=()=>openQR(true);}
 $('#vp').onclick=()=>goto(V.i-1);
 $('#vnx').onclick=()=>goto(V.i+1);
 $('#vmode').onclick=()=>{ V.mode=V.mode==='scroll'?'fit':'scroll'; setMode(); render2(); };
@@ -453,7 +455,13 @@ $('#app').addEventListener('click',e=>{
   const r=e.target.closest('[data-res]');
   if(r){ const it=RES[+r.dataset.res]; const list=RES.slice(0,80).map(x=>(x.src==='b'||x.src==='d')?x.p:Object.assign({src:'s'},x.p)); openViewer(list,+r.dataset.res,state.q); return; }
 });
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='qr'){track('qr');location.href='qr/index.html?app=1';return;}state.tab=b.dataset.t;state.q='';$('#q').value='';render();});
+let QF=null;
+function openQR(back){const o=$('#qro');if(!QF||back){if(QF)QF.remove();QF=document.createElement('iframe');QF.title='Tra thép QR';QF.allow='camera; fullscreen';QF.src='qr/index.html?app=1&emb=1'+(back?'&back=1':'');o.appendChild(QF);}o.classList.add('on');try{history.pushState({qr:1},'')}catch(e){}}
+function closeQR(pop){const o=$('#qro');o.classList.remove('on');try{QF&&QF.contentWindow.stopCam&&QF.contentWindow.stopCam()}catch(e){}if(!pop&&history.state&&history.state.qr){try{history.back()}catch(e){}}}
+window.addEventListener('popstate',()=>{if($('#qro').classList.contains('on'))closeQR(true)});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.qrclose)closeQR()});
+if(!/[?&]from=qr/.test(location.search)) setTimeout(()=>{if(!QF){QF=document.createElement('iframe');QF.title='Tra thép QR';QF.allow='camera; fullscreen';QF.src='qr/index.html?app=1&emb=1';$('#qro').appendChild(QF);}},4000);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.t==='qr'){track('qr');openQR();return;}state.tab=b.dataset.t;state.q='';$('#q').value='';render();});
 
 $('#app').addEventListener('input',e=>{const q=e.target.closest('.oq'); if(!q)return; const t=normQ(q.value); q.parentNode.querySelectorAll('details.om').forEach(d=>{d.style.display=(!t||d.dataset.n.includes(t))?'':'none';});});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();state.q=$('#q').value.trim();render();$('#q').blur();});
