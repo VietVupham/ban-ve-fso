@@ -1,6 +1,6 @@
 import openpyxl,glob,re,json,os,io,struct,hashlib,pymupdf,collections,datetime
 from PIL import Image
-R='/home/claude/ban-ve-fso'; B='/mnt/user-data/uploads/07. QR tìm thép/03. Đặt hàng thép/'
+R='/home/claude/ban-ve-fso'; B='/mnt/user-data/uploads/1. VPM - QL dự án/04_DAT_HANG_THEP/'
 
 from PIL import ImageDraw,ImageFont
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';FR='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -37,12 +37,14 @@ def compose(o,pdf):
     d.text((50,H-80),'Mặt bằng dầm sàn hầm B1 · Tỉ lệ gốc 1:200 · Phóng to để xem tên cấu kiện',font=fnt(44),fill='#6a7d84')
     return im
 orders=[]
+DATES={'010':'2026-12-05','009':'2026-11-28','008':'2026-11-20'}
 for d in sorted(glob.glob(B+'ĐH-*')):
     name=os.path.basename(d); m=re.match(r'ĐH-(\d+)\s*-\s*(.*)',name); no=m.group(1); title=m.group(2).strip()
     title=re.sub(r'(?i)zone','Zone',title).replace('1.2+2.1','1.2 + 2.1').replace(' Tầng',' – Tầng'); o=dict(id=no,code='ĐH-'+no,title=title[0].upper()+title[1:])
     pdfs=glob.glob(d+'/*THEO D*.pdf'); 
     if pdfs:
         dt=re.match(r'(\d{4})(\d{2})(\d{2})',os.path.basename(pdfs[0])); o['date']='-'.join(dt.groups()) if dt else ''
+    if not o.get('date') and no in DATES: o['date']=DATES[no]
     if not o.get('date'):
         dw=[os.path.basename(x) for x in glob.glob(d+'/*.dwg')]
         for x in dw:
@@ -79,4 +81,4 @@ for d in sorted(glob.glob(B+'ĐH-*')):
         o['np']=1; o['h']=hashlib.md5(data).hexdigest()[:8]
     orders.append(o)
 json.dump(orders,open(R+'/data/order.json','w'),ensure_ascii=False,separators=(',',':'))
-for o in orders: print(o['code'],o['title'],o.get('date'),o.get('kg'),len(o.get('mem',[])),o.get('dia')[:2],o.get('np'),[(x['l'],x['kg']) for x in o['sum']])
+for o in orders: print(o['code'],o['title'],o.get('date'),o.get('kg'),len(o.get('mem',[])),(o.get('dia') or [])[:2],o.get('np'),[(x['l'],x['kg']) for x in o['sum']])
