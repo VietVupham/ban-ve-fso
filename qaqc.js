@@ -45,7 +45,7 @@ function css(){if(document.getElementById('qrcss'))return;const s=document.creat
 .qrv .h{background:var(--acc);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qrv .h b{flex:1;font-size:14px;min-width:120px}
 .qrv .h button{color:#fff;background:rgba(255,255,255,.2);border:0;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600}
-.qrv .bx{flex:1;overflow:auto;padding:10px;text-align:center}.qrv .bx img{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.qrv .bx{flex:1;overflow:auto;padding:10px;text-align:center;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.qrv .bx img{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 `;document.head.appendChild(s);}
 /* ---------- mặt bằng SVG ---------- */
 function cen(p){let x=0,y=0;p.forEach(a=>{x+=a[0];y+=a[1]});return[x/p.length,y/p.length];}
