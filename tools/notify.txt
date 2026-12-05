@@ -20,3 +20,4 @@ Có trợ lý hỏi đáp 💬 ở góc phải: hỏi về bản vẽ, BPTC và 
 2026-12-01 QR v26: ghim cột ghi tên cột P-C… theo bản thiết kế; sw bv-v42
 Đổi giao diện: trang chủ dự án, mật khẩu KH/QA/QS, bỏ quân số, bộ lọc bản vẽ thiết kế
 Tra thép QR mở mượt trong app
+Khoá zoom trang, cố định khung điện thoại trên máy tính
