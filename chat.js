@@ -41,6 +41,67 @@ body:has(#v.on) #cb,body:has(#dr.on) #cb{display:none}
 #cf button:disabled{opacity:.5}
 `;document.head.appendChild(s);}
 
+
+/* ---- dữ liệu bổ sung: báo cáo (QA/QC, cần mở khóa), workdone, đơn đặt hàng ---- */
+const SYN=[['cop pha dat','coffa dat','coppha dat','cpd'],['cop pha','coffa','coppha','ván khuôn','van khuon'],['dam san','floor framing','dam va san','san dam'],['cot vach','column','wall'],['xa go','xago','xa-go'],['be tong','bt','concrete'],['thep','cot thep','rebar'],['nhan luc','quan','cong nhan','nhan cong','manpower'],['tien do','ke hoach','schedule'],['dat hang','don hang','dh','order'],['ban ve thi cong','ifc','shop'],['ham','b1','basement'],['bao cao ngay','bao cao','dlr']];
+const fdm=d=>d?d.split('-').reverse().join('/'):'';
+let X=null,xp=null,WDATA=null;
+const unl=()=>{try{return typeof isUnl==='function'&&isUnl()}catch(e){return false}};
+function loadX(){
+  const u=unl();
+  if(X&&X.u===u)return Promise.resolve();
+  if(xp&&xp.u===u)return xp.p;
+  return (xp={u,p:(async()=>{
+    const a=[],get=async f=>{try{const r=await fetch('data/'+f+'.json');return r.ok?await r.json():null}catch(e){return null}};
+    const add=(title,where,raw,k,extra)=>a.push(Object.assign({src:'n',p:{src:'n'},n:norm(title+' | '+raw),nt:norm(title),raw:title+'. '+raw,title,where,k:'n'+k},extra||{}));
+    const O=await get('order');
+    (O||[]).forEach(o=>{
+      const sm=(o.sum||[]).map(r=>`${r.l}: ${Math.round(r.kg).toLocaleString('vi-VN')} kg`).join('; ');
+      const dia=(o.dia||[]).map(r=>`Ø${r.d}: ${Math.round(r.m)} m (${Math.round(r.kg)} kg)`).join('; ');
+      add(`Đơn đặt hàng ${o.code} – ${o.title}`,`ĐẶT HÀNG · ${fdm(o.date)}`,`Ngày ${fdm(o.date)}. ${o.head||''}. Tổng ${Math.round(o.kg).toLocaleString('vi-VN')} kg thép gia công. ${sm}. ${dia}`,'o'+o.id,{date:o.date});
+    });
+    if(u){
+      const Q=await get('qaqc'),W=await get('workdone');WDATA=W;
+      if(Q){
+        (Q.d||[]).forEach(r=>{const mp=Object.entries(r.mp||{}).map(([k,v])=>k+' '+v).join(', ');
+          add(`Báo cáo ngày ${fdm(r.d)}`,`BÁO CÁO NGÀY · ${fdm(r.d)}`,`Công việc đã làm: ${(r.w||[]).join('; ')}. Kế hoạch/kiến nghị: ${(r.p||[]).join('; ')}. Ghi chú: ${(r.n||[]).join('; ')}. Nhân lực: ${mp}.`,'qd'+r.c,{date:r.d});});
+        (Q.o||[]).forEach(r=>add(`Báo cáo ${r.k==='w'?'tuần':'tháng'} ${r.pr||fdm(r.d)}`,`BÁO CÁO ${r.k==='w'?'TUẦN':'THÁNG'} · ${fdm(r.d)}`,`Công việc: ${(r.w||[]).join('; ')}. Kế hoạch: ${(r.p||[]).join('; ')}. ${(r.sm||[]).join('; ')}`,'qo'+r.k+r.c,{date:r.d}));
+      }
+      if(W){
+        const zs={};(W.ev||[]).forEach(e=>{const k=e.fl+' '+e.z;(zs[k]=zs[k]||[]).push(e)});
+        const CN={ds:'dầm sàn',c:'cột',v:'vách'};
+        Object.entries(zs).forEach(([k,es])=>{const [fl,z]=k.split(' ');
+          add(`Workdone ${fl==='B1'?'hầm B1':'tầng 1'} ${z}`,`WORKDONE · ${fl} ${z}`,es.map(e=>`${CN[e.c]||e.c} ${e.st==='full'?'đã đổ bê tông xong 100%':'đổ một phần'} ngày ${fdm(e.d)}${e.n?' ('+e.n+')':''}`).join('; ')+'. Hạng mục chưa có trong danh sách này là chưa đổ bê tông.','w'+k);});
+      }
+    }
+    X={u,a};IDX=null;
+  })()}).p;
+}
+function expand(q){
+  const n=normQ(q);let add='';
+  SYN.forEach(g=>{if(g.some(v=>(' '+n+' ').includes(' '+norm(v)+' ')))add+=' '+g.map(norm).join(' ')});
+  return n+add;
+}
+function dateDocs(q){
+  const n=normQ(q),out=[];if(!X)return out;
+  const m=[...n.matchAll(/\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?\b/g)];
+  const ds=new Set(m.map(x=>`${x[3]?(x[3].length==2?'20'+x[3]:x[3]):'2026'}-${x[2].padStart(2,'0')}-${x[1].padStart(2,'0')}`));
+  if(/hom nay|moi nhat|gan nhat|hom qua/.test(n)){const L=X.a.filter(r=>r.k.startsWith('nqd')).sort((a,b)=>b.date.localeCompare(a.date));if(L[0])ds.add(L[0].date);}
+  ds.forEach(d=>X.a.forEach(r=>{if(r.date===d&&(r.k.startsWith('nqd')||/bao cao ngay|bao cao|dat hang|don/.test(n)||r.k.startsWith('no')))out.push(r)}));
+  return out.slice(0,3);
+}
+function wdAnswer(q){
+  if(!WDATA)return null;const n=normQ(q);
+  const zm=[...n.matchAll(/\b(?:z|zone)\s*(\d(?:\.\d)?)/g)].map(m=>m[1]);if(!zm.length)return null;
+  if(!/do|xong|hoan thanh|bao nhieu|%|workdone|cot|vach|dam|san/.test(n))return null;
+  const t1=/\bt1\b|tang\s*1\b/.test(n)&&!/\bb1\b|\bham\b/.test(n),fl=t1?'T1':'B1';
+  const CN={ds:'dầm sàn',c:'cột',v:'vách'};const out=[];
+  zm.forEach(k=>{const z='Z'+k;const es=(WDATA.ev||[]).filter(e=>e.fl===fl&&e.z===z);
+    const done=es.map(e=>`${CN[e.c]} đã đổ xong ${fdm(e.d)}`);
+    out.push(`${fl==='B1'?'Hầm B1':'Tầng 1'} ${z}: ${done.length?done.join('; '):'chưa có hạng mục nào đổ bê tông theo báo cáo'}.`);});
+  return out;
+}
+
 /* ---- tìm trang liên quan (BM25 đơn giản trên văn bản đã bỏ dấu) ---- */
 function build(){
   if(IDX)return IDX;
@@ -49,10 +110,11 @@ function build(){
   SHOP.forEach(p=>a.push({src:'s',p:Object.assign({src:'s'},p),n:p.n,nt:p.nt,raw:p.title+' | '+p.txt,k:'s'+p.doc}));
   BP.pages.forEach(p=>{const d=BP.byKey[p.k];a.push({src:'b',p:Object.assign({src:'b'},p),n:p.n+' '+d.nn,nt:d.nn,raw:p.t||'',d,k:'b'+p.k});});
   DS.pages.forEach(p=>a.push({src:'d',p,n:p.n,nt:p.nt,raw:p.t+' | '+p.x,k:'d'+p.k,w:p.lt?1:.85}));
+  if(X)X.a.forEach(r=>a.push(r));
   a.forEach(r=>{r.len=r.n.length||1});
   IDX={a,avg:a.reduce((s,r)=>s+r.len,0)/a.length};return IDX;
 }
-function toks(q){const n=normQ(q);return(n.match(/[a-zø0-9]+(?:[.\-\/][a-zø0-9]+)*/g)||[]).filter(t=>!STOP.has(t)&&(t.length>=2||/\d/.test(t)));}
+function toks(q){const n=expand(q);return[...new Set((n.match(/[a-zø0-9]+(?:[.\-\/][a-zø0-9]+)*/g)||[]).filter(t=>!STOP.has(t)&&(t.length>=2||/\d/.test(t))))];}
 function cnt(n,t){let c=0,i=-1;while((i=n.indexOf(t,i+1))>=0&&c<12)c++;return c;}
 function retrieve(q,k){
   const I=build();if(!I)return{t:[],res:[]};const T=toks(q);if(!T.length)return{t:[],res:[]};
@@ -62,10 +124,11 @@ function retrieve(q,k){
   I.a.forEach(r=>{let s=0,hit=0;T.forEach(t=>{if(!df[t])return;const f=cnt(r.n,t);if(!f)return;hit++;const idf=Math.log(1+(N-df[t]+.5)/(df[t]+.5));s+=idf*(f*2.2)/(f+1.2*(.25+.75*r.len/I.avg));if(r.nt&&r.nt.indexOf(t)>=0)s+=idf*1.2;});
     if(!hit)return;s*=(1+hit/T.length);bi.forEach(b=>{if(r.n.indexOf(b)>=0)s*=1.25;});if(r.w)s*=r.w;res.push({r,s});});
   res.sort((x,y)=>y.s-x.s);
-  const per={},out=[];for(const x of res){per[x.r.k]=(per[x.r.k]||0)+1;if(per[x.r.k]>2)continue;out.push(x.r);if(out.length>=6)break;}
+  const per={},out=[];for(const x of res){per[x.r.k]=(per[x.r.k]||0)+1;if(per[x.r.k]>(x.r.src==='n'?1:2))continue;out.push(x.r);if(out.length>=8)break;}
   return{t:T,res:out};
 }
 function describe(r){
+  if(r.src==='n')return{t:r.title,w:r.where};
   if(r.src==='s')return{t:r.p.title,w:`SHOP · ${r.p.cum} · STR.${r.p.dn} · tr.${r.p.page}`};
   if(r.src==='d'){const d=DS.byKey[r.p.k];return{t:`${d.no} · ${(r.p.dw?r.p.dw+' – ':'')+r.p.t}`,w:`THIẾT KẾ · ${d.title} · tr.${r.p.p}${r.p.lt?'':' · có bản mới hơn'}`};}
   return{t:`MOS.${r.d.no} – ${r.d.title}`,w:`BPTC · ${r.d.cat} · ${r.d.date.split('-').reverse().join('/')} · tr.${r.p.p}`};
@@ -91,7 +154,7 @@ function ui(){
   $('#cf').onsubmit=e=>{e.preventDefault();const i=$('#ci'),q=i.value.trim();if(q&&!busy){i.value='';ask(q);}};
   $('#cm').addEventListener('click',e=>{
     const sg=e.target.closest('[data-sg]');if(sg){ask(SUG[+sg.dataset.sg]);return;}
-    const o=e.target.closest('[data-o]');if(o){const[m,i]=o.dataset.o.split('.').map(Number),x=MSG[m]&&MSG[m].src&&MSG[m].src[i];if(x){p.classList.remove('on');openViewer([x.p],0,(MSG[m].q||''));}}
+    const o=e.target.closest('[data-o]');if(o){const[m,i]=o.dataset.o.split('.').map(Number),x=MSG[m]&&MSG[m].src&&MSG[m].src[i];if(x&&x.src==='n'){p.classList.remove('on');const dp=x.k.startsWith('no')?'sb':'qa';const bt=document.querySelector('.di[data-dept="'+dp+'"]');if(bt)bt.click();}else if(x){p.classList.remove('on');openViewer([x.p],0,(MSG[m].q||''));}}
   });
 }
 function welcome(){MSG.push({r:'b',h:WHO?`<div>Xin chào <b>${E(WHO)}</b>! Bạn cần hỏi gì về bản vẽ, BPTC hay tiến độ?</div>`:`<div>Xin chào! Tôi là trợ lý công trường, sẽ có nhiệm vụ trả lời các câu hỏi thắc mắc của bạn liên quan tới các thông tin có trong ứng dụng của dự án.</div><div style="margin-top:6px">Hãy giới thiệu <b>tên và bộ phận phụ trách</b> của bạn để tôi biết và có thể trả lời các câu hỏi chuẩn hơn nhé.</div>`});}
@@ -105,15 +168,18 @@ async function ask(q){
   if(!WHO&&!isQ(q)&&q.length<=120){WHO=q.slice(0,120);try{localStorage.setItem('bv_who',WHO)}catch(e){}MSG.push({r:'b',h:`<div>Cảm ơn <b>${E(WHO)}</b>! Bạn cần hỏi gì về bản vẽ, BPTC hay tiến độ?</div>`});render();return;}
   busy=true;render();
   let T=toks(q),q2=q;
-  if(T.length<2&&HIST.length){q2=HIST[HIST.length-1].q+' '+q;}
+  if((T.length<3||/\b(no|do|vay|con|thi|cai nay|cai do|zone do|ban ve do)\b/.test(normQ(q)))&&HIST.length){q2=HIST[HIST.length-1].q+' '+q;}
+  try{await loadX();}catch(e){}
   const rt=retrieve(q2,6);
+  const dd=dateDocs(q);if(dd.length){const seen=new Set(dd.map(r=>r.k));rt.res=dd.concat(rt.res.filter(r=>!seen.has(r.k))).slice(0,8);}
   let facts=null,sum='';
-  try{await loadTD();if(window.TD&&window.TD.answer){facts=await window.TD.answer(q);}}catch(e){}
+  try{if(unl()){await loadTD();if(window.TD&&window.TD.answer){facts=await window.TD.answer(q);}}}catch(e){}
+  const wa=unl()?wdAnswer(q2):null;if(wa)facts=(facts||[]).concat(wa);
   let ai=null,note='';
   if(!aiOff){
     try{
-      if(window.TD)sum=await window.TD.facts();
-      const pass=rt.res.map((r,i)=>{const d=describe(r);return{n:i+1,title:d.t,where:d.w,text:plain(r,rt.t)};});
+      if(unl()&&window.TD){sum=(wa?'WORKDONE: '+wa.join(' ')+'\n':'')+(await window.TD.facts());}
+      const pass=rt.res.slice(0,6).map((r,i)=>{const d=describe(r);return{n:i+1,title:d.t,where:d.w,text:plain(r,rt.t)};});
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),16000);
       const resp=await fetch(EP,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({q,pass,facts:sum,hist:HIST.slice(-2),who:WHO,dev:dev()})});clearTimeout(to);
       const j=await resp.json().catch(()=>({}));
