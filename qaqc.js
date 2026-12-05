@@ -6,7 +6,7 @@ const fold=s=>String(s).toLowerCase().replace(/đ/g,'d').normalize('NFD').replac
 const fd=d=>d.split('-').reverse().join('/');
 const dm=d=>d.slice(8)+'/'+d.slice(5,7);
 const link=i=>'https://drive.google.com/file/d/'+i+'/view';
-const CAT={c:['Cột','#d62828'],v:['Vách','#7b2cbf'],d:['Dầm','#1d4ed8'],s:['Sàn','#0a8f6f']};
+const CAT={c:['Cột','#d62828'],v:['Vách','#7b2cbf'],ds:['Dầm sàn','#1d4ed8']};
 const ACT={bt:['Đổ bê tông','#d62828',5],nt:['Nghiệm thu','#0a8f6f',4],th:['Lắp thép','#1d4ed8',3],cf:['Cốp pha','#e36414',2],bd:['Bảo dưỡng','#7a8b99',1]};
 let D=null,W=null,K=null,TAB=(function(){try{return sessionStorage.getItem('qa_tab')||'dash'}catch(e){return'dash'}})();
 let st={k:'d',q:'',n:40},wd={fl:'B1',cat:'c'};
@@ -68,24 +68,24 @@ function planSvg(fl,fill){
 }
 /* ---------- Mặt bằng workdone ---------- */
 function pct(fl,z,c){let best=0;
-  W.ev.forEach(e=>{if(e.fl!==fl||e.z!==z)return;if(!(e.c===c||(e.c==='ds'&&(c==='d'||c==='s'))))return;
+  W.ev.forEach(e=>{if(e.fl!==fl||e.z!==z)return;if(!(e.c===c))return;
     const v=e.st==='full'?100:(e.p||50);if(v>best)best=v;});
   return best;
 }
-function lastDate(fl,z,c){let d=null;W.ev.forEach(e=>{if(e.fl!==fl||e.z!==z)return;if(!(e.c===c||(e.c==='ds'&&(c==='d'||c==='s'))))return;if(!d||e.d>d)d=e.d});return d;}
+function lastDate(fl,z,c){let d=null;W.ev.forEach(e=>{if(e.fl!==fl||e.z!==z)return;if(!(e.c===c))return;if(!d||e.d>d)d=e.d});return d;}
 function wdFill(fl,cat){return z=>{const p=pct(fl,z,cat);return{c:p?CAT[cat][1]:'#8a8f90',o:p?.15+.5*p/100:.08,t:['Z'+z.slice(1),p+'%']}}}
 function wdView(box){
   const fl=wd.fl,cat=wd.cat,fill=wdFill(fl,cat),zs=Object.keys(W.maps[fl].z),last=D&&D.d[0]?D.d[0].d:W.upd;
-  const rows=zs.map(z=>`<tr><td class="z">${z}</td>${['c','v','d','s'].map(c=>{const p=pct(fl,z,c);return `<td${c===cat?' style="background:'+CAT[c][1]+'22;font-weight:700"':''}>${p}%</td>`}).join('')}</tr>`).join('');
-  const est=W.ev.some(e=>e.fl===fl&&e.est&&e.st==='part');
+  const rows=zs.map(z=>`<tr><td class="z">${z}</td>${['c','v','ds'].map(c=>{const p=pct(fl,z,c);return `<td${c===cat?' style="background:'+CAT[c][1]+'22;font-weight:700"':''}>${p}%</td>`}).join('')}</tr>`).join('');
+  
   box.innerHTML=`<div class="qrw">
   <div class="bar">${['B1','T1'].map(f=>`<button class="chip" data-fl="${f}" aria-pressed="${fl===f}">${f==='B1'?'Hầm B1':'Tầng 1'}</button>`).join('')}</div>
-  <div class="bar">${['c','v','d','s'].map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${CAT[k][0]}</button>`).join('')}</div>
+  <div class="bar">${['c','v','ds'].map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${CAT[k][0]}</button>`).join('')}</div>
   ${planSvg(fl,fill)}
   <div class="qrl"><span>Mỗi ô ghi % ${CAT[cat][0].toLowerCase()} đã đổ bê tông của zone. Màu càng đậm càng nhiều, xám là chưa đổ.</span></div>
   <button class="qrb" id="qpdf">Xuất PDF</button>
-  <table class="qrt"><tr><th>${fl==='B1'?'Hầm B1':'Tầng 1'}</th>${['c','v','d','s'].map(c=>`<th>${CAT[c][0]}</th>`).join('')}</tr>${rows}</table>
-  <p class="qrn">Số liệu lấy từ báo cáo ngày tới ${fd(last)}. Dầm và sàn đổ cùng đợt nên chung số. Báo cáo chỉ ghi theo zone nên mặt bằng tô cả zone; ranh zone vẽ gần đúng.${est?' % của zone đang đổ theo đợt là ước tính theo số đợt đã đổ, sẽ cập nhật khi có báo cáo mới.':''}</p></div>`;
+  <table class="qrt"><tr><th>${fl==='B1'?'Hầm B1':'Tầng 1'}</th>${['c','v','ds'].map(c=>`<th>${CAT[c][0]}</th>`).join('')}</tr>${rows}</table>
+  <p class="qrn">Số liệu lấy từ báo cáo ngày tới ${fd(last)}. Dầm và sàn gộp chung một hạng mục. Báo cáo chỉ ghi theo zone nên mặt bằng tô cả zone; ranh zone vẽ gần đúng.</p></div>`;
   box.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{wd.fl=b.dataset.fl;wdView(box)});
   box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{wd.cat=b.dataset.cat;wdView(box)});
   box.querySelector('#qpdf').onclick=()=>exportPdf(last);
@@ -105,10 +105,10 @@ async function renderCanvas(last){
   Object.entries(M.z).forEach(([z,p])=>{const q=f(z),c=cen(p),cx=ox+c[0]*pw,cy=oy+c[1]*ph;x.font='bold 24px Arial';const w=Math.max(...q.t.map(t=>x.measureText(t).width))+24,h=q.t.length*30+12;
     x.fillStyle='rgba(255,255,255,.94)';x.strokeStyle='#333';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,8):x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.stroke();
     x.fillStyle='#111';x.textAlign='center';q.t.forEach((t,i)=>x.fillText(t,cx,cy-h/2+30+i*30));x.textAlign='left';});
-  let ty=oy+ph+40;const cols=[50,330,560,790,1020];x.font='bold 22px Arial';x.fillStyle='#111';
-  ['Zone','Cột','Vách','Dầm','Sàn'].forEach((t,i)=>x.fillText(t,cols[i],ty));
+  let ty=oy+ph+40;const cols=[50,330,620,910];x.font='bold 22px Arial';x.fillStyle='#111';
+  ['Zone','Cột','Vách','Dầm sàn'].forEach((t,i)=>x.fillText(t,cols[i],ty));
   x.strokeStyle='#999';x.lineWidth=1;x.beginPath();x.moveTo(50,ty+8);x.lineTo(1190,ty+8);x.stroke();
-  x.font='21px Arial';Object.keys(M.z).forEach((z,r)=>{const y=ty+38+r*31;x.fillStyle='#111';x.fillText(z,cols[0],y);['c','v','d','s'].forEach((c,i)=>{x.fillStyle=pct(fl,z,c)?'#111':'#888';x.fillText(pct(fl,z,c)+'%',cols[i+1],y)});});
+  x.font='21px Arial';Object.keys(M.z).forEach((z,r)=>{const y=ty+38+r*31;x.fillStyle='#111';x.fillText(z,cols[0],y);['c','v','ds'].forEach((c,i)=>{x.fillStyle=pct(fl,z,c)?'#111':'#888';x.fillText(pct(fl,z,c)+'%',cols[i+1],y)});});
   return cv;
 }
 async function exportPdf(last){
@@ -174,10 +174,11 @@ function dotPlot(rows,d0,d1){ // rows [{n,plan,act}] dates iso
 }
 function dash(box){
   const D0=D.d,fls=['B1','T1'];
-  const avg=(fl,c)=>{const z=Object.keys(W.maps[fl].z);return Math.round(z.reduce((s,k)=>s+pct(fl,k,c),0)/z.length)};
-  const cats=['c','v','d','s'];
+  const zl=fl=>{const z=[...new Set(K.items.filter(i=>i.floor===fl).map(i=>i.zone))].filter(k=>W.maps[fl].z[k]);return z.length?z:Object.keys(W.maps[fl].z)};
+  const avg=(fl,c)=>{const z=zl(fl);return Math.round(z.reduce((s,k)=>s+pct(fl,k,c),0)/z.length)};
+  const cats=['c','v','ds'];
   const zB=Object.keys(W.maps.B1.z);
-  const doneDs=zB.filter(z=>pct('B1',z,'d')>=100).length,doneC=zB.filter(z=>pct('B1',z,'c')>=100).length;
+  const zR=zl('B1'),doneDs=zR.filter(z=>pct('B1',z,'ds')>=100).length,doneC=zR.filter(z=>pct('B1',z,'c')>=100).length;
   const last=D0[0],m=last.mp||{},mp=(m.cf||0)+(m.ct||0)+(m.ren||0);
   const wk=D0.slice(0,7).reduce((s,r)=>s+(r.n||[]).length,0);
   // kế hoạch vs thực tế đổ BT
@@ -193,9 +194,9 @@ function dash(box){
   const n30=D0.slice(0,30).reverse();
   const rep=D0.slice(0,14).length;
   box.innerHTML=`<div class="qrw">
-  <div class="qrk"><div><b>${doneDs}/${zB.length}</b><span>zone hầm B1 đã đổ xong dầm sàn</span></div><div><b>${doneC}/${zB.length}</b><span>zone hầm B1 đã đổ xong cột</span></div>
+  <div class="qrk"><div><b>${doneDs}/${zR.length}</b><span>zone vành khăn hầm B1 đã đổ xong dầm sàn</span></div><div><b>${doneC}/${zR.length}</b><span>zone vành khăn hầm B1 đã đổ xong cột</span></div>
   <div><b>${wk}</b><span>lượt nghiệm thu trong 7 báo cáo gần nhất</span></div><div><b>${mp||'–'}</b><span>nhân lực báo cáo ${dm(last.d)} (cốp pha + thép + tiện ren)</span></div></div>
-  <div class="qch"><h3>% đổ bê tông theo hạng mục</h3><p>Trung bình các zone, theo báo cáo ngày tới ${fd(last.d)}</p>${hbar(cats.map(c=>({n:CAT[c][0],series:fls.map((f,j)=>({n:f==='B1'?'Hầm B1':'Tầng 1',v:avg(f,c),c:j?'var(--s2)':'var(--s1)'}))})),100)}${legend([{n:'Hầm B1',c:'var(--s1)'},{n:'Tầng 1',c:'var(--s2)'}])}</div>
+  <div class="qch"><h3>% đổ bê tông theo hạng mục</h3><p>Trung bình các zone vành khăn, theo báo cáo ngày tới ${fd(last.d)}</p>${hbar(cats.map(c=>({n:CAT[c][0],series:fls.map((f,j)=>({n:f==='B1'?'Hầm B1':'Tầng 1',v:avg(f,c),c:j?'var(--s2)':'var(--s1)'}))})),100)}${legend([{n:'Hầm B1',c:'var(--s1)'},{n:'Tầng 1',c:'var(--s2)'}])}</div>
   <div class="qch"><h3>Ngày đổ bê tông dầm sàn: kế hoạch và thực tế</h3><p>Mỗi hàng là một zone</p>${dotPlot(prow,ds[0],ds[ds.length-1]>'2026-12-15'?ds[ds.length-1]:'2026-12-15')}</div>
   <div class="qch"><h3>Quân số theo ngày</h3><p>Kế hoạch bố trí quân và quân số thực tế</p>${lineChart(lab,[{n:'Kế hoạch',c:'var(--s1)',v:plan},{n:'Thực tế (ghi tay)',c:'var(--s2)',v:act,dots:1},{n:'Theo báo cáo ngày',c:'var(--s3)',v:rp,dots:1,dash:1}],' người')}</div>
   <div class="qch"><h3>Số lượt nghiệm thu mỗi ngày</h3><p>30 báo cáo ngày gần nhất</p>${barChart(n30.map(r=>dm(r.d)),n30.map(r=>(r.n||[]).length),'var(--s3)',' lượt')}</div>
