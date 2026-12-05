@@ -41,3 +41,8 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - Script từng đợt đã dùng nằm ở `tools/pipeline/` (add_z3, build_bptc_dec, build_order, fix_t1, fix_col/colpin, qtest…). Chúng sửa tay theo từng đợt; dùng làm mẫu, đổi tên file/mã tài liệu rồi chạy.
 - Tác vụ theo lịch 7h & 13h (Asia/Saigon): so danh sách file trong Drive (`FSO-QLTK`) với `tools/manifest.json`; có file mới/đổi thì chạy quy trình ở trên, tăng `V` sw.js, push (không gửi thông báo trừ khi là bản vẽ thiết kế), báo kết quả. Không có thay đổi thì chỉ báo "không có file mới".
 - Sổ theo dõi thiết kế: DỮ LIỆU đồng bộ bởi 2 tác vụ email 7h/13h (RPC sync_docs). MÃ (RELEASES…) phải build lại vào repo `so-thiet-ke` và tăng `stk-vN` khi artifact đổi mã (hiện stk-v7).
+
+## QA/QC – báo cáo ngày/tuần/tháng
+- Nguồn: Drive `1. VPM - QL dự án/06_QAQC/{01. Báo cáo ngày, 02. Báo cáo tuần, 03. Báo cáo tháng}` (đánh số lại: 06_QAQC, 07_QS, 08_THIET_BI; thư mục 06_BAO_CAO_NGAY cũ đã bỏ).
+- Quy trình: tải PDF báo cáo ngày về, OCR tesseract (vie+eng, trang 0–4) -> `tools/pipeline/extract_reports.py` sinh `data/qaqc.json` (ngày: nhân lực, công việc, kế hoạch hôm sau, nghiệm thu, thí nghiệm; tuần/tháng: chỉ danh sách + link Drive). Nội dung do OCR bản scan nên có thể sai chữ.
+- UI: `qaqc.js` (tab QA/QC > Báo cáo). Cập nhật xong thì tăng `V` trong sw.js, commit + push, KHÔNG gửi thông báo.
