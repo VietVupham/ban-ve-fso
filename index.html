@@ -73,7 +73,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .vb button:disabled{opacity:.35}
 .vb input{width:56px;height:40px;border:0;border-radius:8px;text-align:center;font:inherit;background:#fff;color:#111}
 .vb span{opacity:.8;font-size:13px}
-#sc{flex:1;overflow:auto;position:relative;background:#101517;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#sc{flex:1;overflow:auto;position:relative;background:#101517;-webkit-overflow-scrolling:touch;touch-action:none}
 #sc figure{margin:0 auto 8px;position:relative;min-width:0}
 #sc .pw{position:relative;background:#fff;width:100%}
 #sc figure img{display:block;width:100%;height:auto}
@@ -295,14 +295,27 @@ if(/[?&]from=qr/.test(location.search)){$('#vqr').style.display='block';$('#vqr'
 $('#vp').onclick=()=>goto(V.i-1);
 $('#vnx').onclick=()=>goto(V.i+1);
 $('#vmode').onclick=()=>{ V.mode=V.mode==='scroll'?'fit':'scroll'; setMode(); render2(); };
-/* zoom hai ngón trong chế độ cuộn (tự xử lý để chạy cả trên iPhone/PWA) */
-(function(){const sc=$('#sc');let p0=null;
+/* chế độ cuộn: tự xử lý chạm (một ngón kéo + quán tính, hai ngón zoom) để chạy đều trên iPhone/Android */
+(function(){const sc=$('#sc');let m=0,p0=null,pn=null,raf=0;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  sc.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=sc.getBoundingClientRect(),t=e.touches,mx=(t[0].clientX+t[1].clientX)/2-r.left,my=(t[0].clientY+t[1].clientY)/2-r.top;p0={d:dist(t),z:V.z,fx:(sc.scrollLeft+mx)/sc.scrollWidth,fy:(sc.scrollTop+my)/sc.scrollHeight,mx,my};}else p0=null;},{passive:true});
-  sc.addEventListener('touchmove',e=>{if(!p0||e.touches.length!==2)return;e.preventDefault();
-    const z=Math.min(8,Math.max(1,p0.z*dist(e.touches)/p0.d));if(Math.abs(z-V.z)<.005)return;
-    V.z=z;applyZ();sc.scrollLeft=p0.fx*sc.scrollWidth-p0.mx;sc.scrollTop=p0.fy*sc.scrollHeight-p0.my;},{passive:false});
-  sc.addEventListener('touchend',e=>{if(e.touches.length<2)p0=null;},{passive:true});
+  const startPinch=t=>{const r=sc.getBoundingClientRect(),mx=(t[0].clientX+t[1].clientX)/2-r.left,my=(t[0].clientY+t[1].clientY)/2-r.top;p0={d:dist(t),z:V.z,fx:(sc.scrollLeft+mx)/sc.scrollWidth,fy:(sc.scrollTop+my)/sc.scrollHeight,mx,my};m=2;};
+  const startPan=t=>{pn={x:t.clientX,y:t.clientY,t:performance.now(),vx:0,vy:0};m=1;};
+  sc.addEventListener('touchstart',e=>{cancelAnimationFrame(raf);if(e.touches.length>=2)startPinch(e.touches);else if(e.touches.length===1)startPan(e.touches[0]);},{passive:true});
+  sc.addEventListener('touchmove',e=>{e.preventDefault();
+    if(e.touches.length>=2){if(m!==2)startPinch(e.touches);
+      const r=sc.getBoundingClientRect(),t=e.touches,mx=(t[0].clientX+t[1].clientX)/2-r.left,my=(t[0].clientY+t[1].clientY)/2-r.top;
+      const z=Math.min(8,Math.max(1,p0.z*dist(t)/p0.d));
+      if(Math.abs(z-V.z)>=.005){V.z=z;applyZ();}
+      sc.scrollLeft=p0.fx*sc.scrollWidth-mx;sc.scrollTop=p0.fy*sc.scrollHeight-my;return;}
+    if(m===1&&pn&&e.touches.length===1){const t=e.touches[0],now=performance.now(),dt=Math.max(1,now-pn.t),dx=t.clientX-pn.x,dy=t.clientY-pn.y;
+      sc.scrollLeft-=dx;sc.scrollTop-=dy;pn.vx=.7*pn.vx+.3*(dx/dt);pn.vy=.7*pn.vy+.3*(dy/dt);pn.x=t.clientX;pn.y=t.clientY;pn.t=now;}
+  },{passive:false});
+  const end=e=>{if(e.touches.length>=2){startPinch(e.touches);return;}
+    if(e.touches.length===1){startPan(e.touches[0]);return;}
+    if(m===1&&pn&&performance.now()-pn.t<80){let vx=Math.max(-3,Math.min(3,pn.vx)),vy=Math.max(-3,Math.min(3,pn.vy)),last=performance.now();
+      const step=n=>{const dt=n-last;last=n;sc.scrollLeft-=vx*dt;sc.scrollTop-=vy*dt;vx*=Math.pow(.99,dt);vy*=Math.pow(.99,dt);if(Math.hypot(vx,vy)>.02)raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+    m=0;pn=null;p0=null;};
+  sc.addEventListener('touchend',end,{passive:true});sc.addEventListener('touchcancel',()=>{m=0;pn=null;p0=null;},{passive:true});
   ['gesturestart','gesturechange','gestureend'].forEach(t=>$('#v').addEventListener(t,e=>e.preventDefault(),{passive:false}));
 })();
 $('#vz1').onclick=()=>{ if(V.mode==='scroll'){V.z=1;applyZ();} else fit(); };
