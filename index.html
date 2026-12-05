@@ -275,12 +275,17 @@ function apply(){ if(V.im) V.im.style.transform=`translate(${V.x}px,${V.y}px) sc
 function fit(){ const st=$('#st'),cw=st.clientWidth,ch=st.clientHeight; V.fit=Math.min(cw/V.iw,ch/V.ih); V.sc=V.fit; V.x=(cw-V.iw*V.sc)/2; V.y=(ch-V.ih*V.sc)/2; if(V.im){V.im.style.width=V.iw+'px';V.im.style.height=V.ih+'px';} apply(); }
 function zoomAt(f,cx,cy){ const n=Math.min(Math.max(V.sc*f,V.fit*.9),V.fit*12); f=n/V.sc; V.x=cx-(cx-V.x)*f; V.y=cy-(cy-V.y)*f; V.sc=n; apply(); }
 (function(){
-  const st=$('#st'); const ptr=new Map(); let last=null,d0=0;
-  st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];if(ptr.size===2){const a=[...ptr.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+  const st=$('#st'); const ptr=new Map(); let last=null,d0=0,sw=null;
+  st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];if(ptr.size===1){sw={x:e.clientX,y:e.clientY,t:Date.now(),m:false};}else if(sw)sw.m=true;if(ptr.size===2){const a=[...ptr.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
   st.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId))return; const r=st.getBoundingClientRect();
     if(ptr.size===2){ ptr.set(e.pointerId,[e.clientX,e.clientY]); const a=[...ptr.values()]; const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); if(d0)zoomAt(d/d0,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top); d0=d; }
     else { V.x+=e.clientX-last[0]; V.y+=e.clientY-last[1]; last=[e.clientX,e.clientY]; ptr.set(e.pointerId,last); apply(); } });
-  const up=e=>{ptr.delete(e.pointerId);d0=0;const a=[...ptr.values()];last=a[0]||null;};
+  const up=e=>{ptr.delete(e.pointerId);d0=0;const a=[...ptr.values()];last=a[0]||null;
+    if(sw&&!sw.m&&ptr.size===0&&e.type==='pointerup'&&V.sc<=V.fit*1.08){const dx=e.clientX-sw.x,dy=e.clientY-sw.y,ax=Math.abs(dx),ay=Math.abs(dy);
+      if(Math.max(ax,ay)>60&&Date.now()-sw.t<900){const nx=ax>=ay?dx<0:dy<0;sw=null;
+        if(nx&&V.i<V.list.length-1){goto(V.i+1);return;} if(!nx&&V.i>0){goto(V.i-1);return;} fit();return;}
+      fit();}
+    sw=null;};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top);},{passive:false});
   st.addEventListener('dblclick',e=>{const r=st.getBoundingClientRect(); if(V.sc>V.fit*1.5)fit(); else zoomAt(3,e.clientX-r.left,e.clientY-r.top);});
