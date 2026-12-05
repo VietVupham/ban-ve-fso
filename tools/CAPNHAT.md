@@ -18,10 +18,12 @@ Là bản sao của repo riêng `VietVupham/thep-qr-b1` (index.html + thư mục
 - Shop có 2 phiên bản hiển thị: `ver:'t'` (file thực hiện, chunk `s<doc>_n`, doc `008`) và `ver:'d'` (bản scan duyệt, chunk `s<doc>d_n`, doc `008d`). QR luôn trỏ `#s-<doc>-<trang>` = bản thực hiện. BPTC: tab thực hiện = tài liệu có `st` (đang trình), tab duyệt = còn lại.
 - Tải PDF được dựng ngay trên máy từ ảnh các trang (không lưu PDF gốc trên repo).
 
-## Thông báo đẩy sau mỗi lần cập nhật (bắt buộc)
-- Sau MỖI lần cập nhật (bản vẽ shop, BPTC, thiết kế, đặt hàng, QR): ghi 1 dòng nội dung ngắn vào `tools/notify.txt` (ví dụ "Đã cập nhật QR đợt 8 + mặt bằng tầng 1") và đổi giờ `updated` trong `version.json` (kể cả khi chỉ cập nhật QR, để workflow chạy). Commit + push cùng lúc.
-- Workflow `.github/workflows/push.yml` tự gửi thông báo tới mọi máy đã bật (bảng `push_subs` trên Supabase, secret VAPID_PRIVATE + PUSH_TOKEN). Xem kết quả ở tab Actions của repo.
-- Có thể gửi tay: Actions > Thong bao cap nhat > Run workflow, nhập nội dung.
+## Thông báo đẩy (CHỈ khi cần – quy định từ 5/12/2026)
+- Cập nhật dữ liệu thông thường (shop, BPTC, đặt hàng, QR, QA/QC, QS, thiết bị, kế hoạch): KHÔNG gửi thông báo. Chỉ đổi giờ `updated` + hash `h` trong `version.json` để app tự tải dữ liệu mới (workflow không còn chạy khi version.json đổi), tăng `V` trong sw.js, commit + push.
+- Thông báo chỉ dùng cho 2 việc: (1) có cập nhật BẢN VẼ THIẾT KẾ mới; (2) nhắc việc do chủ app yêu cầu.
+- Cách gửi: ghi 1 dòng nội dung vào `tools/notify.txt` rồi commit (workflow chạy khi file này đổi), hoặc gửi tay: Actions > Thong bao cap nhat > Run workflow, nhập nội dung (nhắc việc).
+- Workflow `.github/workflows/push.yml` gửi tới mọi máy đã bật (bảng `push_subs` Supabase, secret VAPID_PRIVATE + PUSH_TOKEN). Xem kết quả ở tab Actions.
+- Khi dùng notify.txt chỉ để lưu nhật ký thay đổi thì KHÔNG sửa file này (sửa là gửi thông báo).
 
 ## Cập nhật QR đợt mới (tự đặt vị trí lên mặt bằng thiết kế)
 - Stage `07. QR tìm thép/<thư mục đợt>` và bản vẽ thiết kế tầng mới nhất (`02. Bản vẽ thiết kế`).
@@ -37,5 +39,5 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## Cập nhật theo lịch (từ 4/12/2026)
 - Script từng đợt đã dùng nằm ở `tools/pipeline/` (add_z3, build_bptc_dec, build_order, fix_t1, fix_col/colpin, qtest…). Chúng sửa tay theo từng đợt; dùng làm mẫu, đổi tên file/mã tài liệu rồi chạy.
-- Tác vụ theo lịch 7h & 13h (Asia/Saigon): so danh sách file trong Drive (`FSO-QLTK`) với `tools/manifest.json`; có file mới/đổi thì chạy quy trình ở trên, tăng `V` sw.js, ghi `notify.txt`, push, báo kết quả. Không có thay đổi thì chỉ báo "không có file mới".
+- Tác vụ theo lịch 7h & 13h (Asia/Saigon): so danh sách file trong Drive (`FSO-QLTK`) với `tools/manifest.json`; có file mới/đổi thì chạy quy trình ở trên, tăng `V` sw.js, push (không gửi thông báo trừ khi là bản vẽ thiết kế), báo kết quả. Không có thay đổi thì chỉ báo "không có file mới".
 - Sổ theo dõi thiết kế: DỮ LIỆU đồng bộ bởi 2 tác vụ email 7h/13h (RPC sync_docs). MÃ (RELEASES…) phải build lại vào repo `so-thiet-ke` và tăng `stk-vN` khi artifact đổi mã (hiện stk-v7).

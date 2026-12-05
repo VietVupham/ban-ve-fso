@@ -7,7 +7,7 @@ on:
         required: false
   push:
     branches: [main]
-    paths: [version.json, tools/notify.txt]
+    paths: [tools/notify.txt]
 jobs:
   push:
     runs-on: ubuntu-latest
