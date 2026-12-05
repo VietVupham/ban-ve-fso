@@ -47,7 +47,8 @@ for f in sorted(glob.glob('/tmp/ocr/*_0.txt')):
     mp={}
     for k,rx in (('tot',r'T[ôo]ng nh[âa]n l[ựu]c (?:thi c[ôo]ng|trong ng[àa]y)[^\d\n]{0,12}(\d{1,3})'),('cf',r'C[ôo]ng nh[âa]n (?:coffa|cốp ?pha|cofa)[^:\n]*:\s*(\d+)'),('ct',r'C[ôo]ng nh[âa]n c[ốo]t th[ée]p[^:\n]*:\s*(\d+)'),('ren',r'ti[ệe]n ren[^:\n]*:\s*(\d+)')):
         m=re.findall(rx,allt,re.I)
-        if m: mp[k]=max(int(v) for v in m)
+        m=[int(v) for v in m if int(v)<=150]
+        if m: mp[k]=max(m)
     # các cột hai bên: công việc hôm nay | ngày tiếp theo (trang báo cáo)
     work=[];nxt=[];ngh=[];tn=[]
     rep=''
