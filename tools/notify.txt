@@ -21,3 +21,4 @@ Có trợ lý hỏi đáp 💬 ở góc phải: hỏi về bản vẽ, BPTC và 
 Đổi giao diện: trang chủ dự án, mật khẩu KH/QA/QS, bỏ quân số, bộ lọc bản vẽ thiết kế
 Tra thép QR mở mượt trong app
 Khoá zoom trang, cố định khung điện thoại trên máy tính
+Đổi tên app thành VPM - Quản lý Dự án
