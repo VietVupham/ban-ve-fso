@@ -68,3 +68,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - Menu có 🔒/🔓; chân menu hiện tên đang đăng nhập + nút Đăng xuất.
 - Nhật ký gửi vào bv_visits (không đổi schema): doc = "Tên|chi tiết"; ev = login/denied/enter/leave/return/logout/open.
 - Cập nhật danh sách BCH: tính lại băm 'fso-bch|'+chuẩn hóa tên (sha256, 20 ký tự đầu) rồi sửa BCHL.
+- bv-v63: bỏ 🔒 thừa trong dòng phụ của menu (chỉ giữ biểu tượng bên phải).
