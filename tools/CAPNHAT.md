@@ -58,3 +58,7 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 ## 07/12/2026 (bv-v60)
 - BPTC: chuyển 030.B, 031.A, 032.A, 034, 035 sang Bản duyệt bằng file scan trong 01_DUYET; thêm 036.B (duyệt) và 037 (đang trình). 011 "hầm tổng thể" (260909) trong 01_DUYET bị lỗi/cụt file, chưa đọc được.
 - Thiết bị: bỏ nút Tải PDF (danh sách + trình xem).
+
+## 07/12/2026 (bv-v61)
+- Thiết bị: 2 mục con – "Sổ kho" (data/sokho.json, dựng từ 08_THIET_BI/9-7 FSO_Sổ kho_30-11-2026.xlsb: tồn = nhập − xuất, bấm dòng xem lịch sử nhập/xuất) và "Hồ sơ thiết bị" (sắp theo hạng mục → loại hồ sơ → nhà cung cấp → ngày).
+- Cập nhật sổ kho: chuyển .xlsb → .ods bằng soffice, chạy work13/kho/build_kho.py (đọc sheet BÁO CÁO TỒN KHO + NHẬP DỮ LIỆU).
