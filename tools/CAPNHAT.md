@@ -54,3 +54,7 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - Shop: thêm STR.013 (chi tiết thép dầm Zone 1.2 + 2.1 tầng 1, 44 trang, đang trình) → chunk s013_0..5.
 - BPTC: thêm MOS.038, MOS.039 (Cốp pha - Bê tông, đang trình), MB Logistic T1 (Tổ chức công trường).
 - Thiết bị: tab mới (khoá mật khẩu) – data/thietbi.json + chunk e<key>_<n>; 99 PDF (chi phí, kiểm tra, bàn giao, tần số, hồ sơ khác), OCR tìm kiếm; thietbi.js. File .xlsb chưa đọc.
+
+## 07/12/2026 (bv-v60)
+- BPTC: chuyển 030.B, 031.A, 032.A, 034, 035 sang Bản duyệt bằng file scan trong 01_DUYET; thêm 036.B (duyệt) và 037 (đang trình). 011 "hầm tổng thể" (260909) trong 01_DUYET bị lỗi/cụt file, chưa đọc được.
+- Thiết bị: bỏ nút Tải PDF (danh sách + trình xem).

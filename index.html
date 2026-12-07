@@ -229,7 +229,7 @@ function meta(p){
   return {title:p.title,sub:`${p.cum}${p.ver==='d'?' · Bản duyệt':' · File thực hiện'}${p.st&&p.ver==='t'?' · '+p.st:''} · trang ${p.page}${p.up?' · ⚠ check lại thiết kế cập nhật':''}`,total:SHOP.filter(x=>x.doc===p.doc).length};
 }
 function setHead(){
-  const p=V.list[V.i]; if(!p) return; const m=meta(p);
+  const p=V.list[V.i]; if(!p) return; const m=meta(p); {const b=$('#vdl'); if(b) b.style.display=p.src==='e'?'none':'';}
   $('#vtt').textContent=m.title; $('#vts').textContent=m.sub; $('#vn').value=pageNo(p); $('#vm').textContent='/ '+m.total;
   $('#vp').disabled=V.i<=0; $('#vnx').disabled=V.i>=V.list.length-1;
   history.replaceState(null,'',location.pathname+location.search+'#'+(p.src==='e'?'e-'+p.k+'-'+p.p:p.src==='o'?'o-'+p.id+'-'+p.p:p.src==='b'?'b-'+p.k+'-'+p.p:p.src==='d'?'d-'+p.k+'-'+p.p:'s-'+p.doc+'-'+p.page));
@@ -464,7 +464,7 @@ function render(){
   if(LOCKED.includes(state.dept)&&!isUnl()){document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));$('#app').innerHTML='<div class="gate"><div class="ic">🔒</div><h2>Cần mật khẩu</h2><p>Nhập mật khẩu dự án để mở mục này.</p><input id="gpw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><div class="er" id="ger"></div><button id="gok" type="button">Mở</button></div>';const go=async()=>{const v=$('#gpw').value;if(await sha(v)===curProj().pw){try{localStorage.setItem('bv_unl_'+state.proj,'1')}catch(e){}render();}else{$('#ger').textContent='Sai mật khẩu';}};$('#gok').onclick=go;$('#gpw').onkeydown=e=>{if(e.key==='Enter')go()};return;}
   if(state.dept==='qa'){$('#app').innerHTML='<div id="qrh"></div>';const go=()=>window.QR_.open($('#qrh'));if(window.QR_)go();else{const sc=document.createElement('script');sc.src='qaqc.js?v=5';sc.onload=go;document.head.appendChild(sc);}return;}
   if(state.dept==='kh'){$('#app').innerHTML='<div id="tdh"></div>';const go=()=>window.TD.open($('#tdh'),'plan');if(window.TD)go();else{const sc=document.createElement('script');sc.src='tiendo.js?v=13';sc.onload=go;document.head.appendChild(sc);}return;}
-  if(state.dept==='eq'){window.VER_=VER;$('#app').innerHTML='<div id="eqh"></div>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));const go=()=>window.EQ_.open($('#eqh'));if(window.EQ_)go();else{const sc=document.createElement('script');sc.src='thietbi.js?v=1';sc.onload=go;document.head.appendChild(sc);}return;}
+  if(state.dept==='eq'){window.VER_=VER;$('#app').innerHTML='<div id="eqh"></div>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));const go=()=>window.EQ_.open($('#eqh'));if(window.EQ_)go();else{const sc=document.createElement('script');sc.src='thietbi.js?v=2';sc.onload=go;document.head.appendChild(sc);}return;}
   if(state.dept!=='sb'){const n={qs:['📊','QS'],eq:['🏗️','Thiết bị']}[state.dept];$('#app').innerHTML=`<div class="soon"><div class="ic">${n[0]}</div><h2>Bộ phận ${n[1]}</h2><div>Mục này đang được xây dựng. Sẽ cập nhật sau khi bạn gửi nội dung cho bộ phận này.</div></div>`;document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
   document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(!state.q&&b.dataset.t===state.tab)));
@@ -568,8 +568,8 @@ async function makePDF(list,name){
   }catch(e){toast('Không tạo được PDF: '+(e.message||e));}
   PDFBUSY=false;
 }
-$('#vdl').onclick=()=>{const p=V.list[V.i];if(!p||p.src==='o'){toast('Mặt bằng đặt hàng: dùng phóng to/chụp màn hình');return;}
-  if(p.src==='s'||!p.src)dlDoc('s',p.doc); else if(p.src==='b')dlDoc('b',p.k); else if(p.src==='e')dlDoc('e',p.k); else dlDoc('d',p.k);};
+$('#vdl').onclick=()=>{const p=V.list[V.i];if(p&&p.src==='e'){toast('Hồ sơ thiết bị không cho tải về');return;}if(!p||p.src==='o'){toast('Mặt bằng đặt hàng: dùng phóng to/chụp màn hình');return;}
+  if(p.src==='s'||!p.src)dlDoc('s',p.doc); else if(p.src==='b')dlDoc('b',p.k); else dlDoc('d',p.k);};
 
 /* ---------- ghi nhận truy cập ẩn (không hiển thị trên giao diện) ---------- */
 const SB={u:'https://ppdxqcrckbwckqzumlwy.supabase.co',k:'sb_publishable_obBOmHzVr55kpb2eG2BwAQ_wcNW7tkg'};

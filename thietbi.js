@@ -29,7 +29,7 @@ function draw(el){
     ds.sort((a,b)=>(a.cat+a.sub+a.sup).localeCompare(b.cat+b.sub+b.sup)||b.date.localeCompare(a.date));
     h+='<div class="n">'+ds.length+' hồ sơ</div>';let last='';
     ds.slice(0,st.n).forEach(d=>{const g=d.cat+(d.sub?' › '+d.sub:'')+(d.sup?' › '+d.sup:'');if(g!==last){h+='<h4>'+esc(g)+'</h4>';last=g;}
-      h+='<div class="row" data-k="'+d.key+'"><b>'+esc(d.title)+'</b><small>'+esc(fd(d.date))+(d.date?' · ':'')+d.np+' trang</small><div class="act"><button data-v="'+d.key+'">Xem</button><button data-p="'+d.key+'">Tải PDF</button></div></div>';});
+      h+='<div class="row" data-k="'+d.key+'"><b>'+esc(d.title)+'</b><small>'+esc(fd(d.date))+(d.date?' · ':'')+d.np+' trang</small><div class="act"><button data-v="'+d.key+'">Xem</button></div></div>';});
     if(ds.length>st.n)h+='<button class="chip" id="eqm" style="margin:10px 0">Xem thêm</button>';
   }else{
     const ws=q.split(/\s+/).filter(Boolean);const ok=new Set(ds.map(d=>d.key));
@@ -45,7 +45,6 @@ function draw(el){
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.sub=b.dataset.s;st.n=30;draw(el);});
   const m=el.querySelector('#eqm');if(m)m.onclick=()=>{st.n+=40;draw(el);};
   el.querySelectorAll('[data-v]').forEach(b=>b.onclick=e=>{e.stopPropagation();window.openViewer(pagesOf(b.dataset.v),0,'');});
-  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{e.stopPropagation();window.dlDoc('e',b.dataset.p);});
   el.querySelectorAll('.row[data-k]').forEach(b=>b.onclick=()=>window.openViewer(pagesOf(b.dataset.k),0,''));
   el.querySelectorAll('.row[data-r]').forEach(b=>b.onclick=()=>{const r=st._res[+b.dataset.r];const l=pagesOf(r.d.key);window.openViewer(l,l.findIndex(x=>x.p===r.p.p),st.q);});
 }
