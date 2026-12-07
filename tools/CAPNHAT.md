@@ -48,3 +48,9 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - UI: `qaqc.js` (tab QA/QC > Báo cáo). Cập nhật xong thì tăng `V` trong sw.js, commit + push, KHÔNG gửi thông báo.
 - Sản lượng thi công (QA/QC, tab đầu): `data/workdone.json` = ranh zone B1/T1 (toạ độ chuẩn hoá trên zb1/zt1.jpg, vẽ gần đúng) + danh sách sự kiện đổ BT (cột/dầm-sàn, đủ/đợt) lấy từ báo cáo ngày. Mỗi lần có báo cáo mới: thêm sự kiện đổ BT vào `ev`, đồng thời thêm bản ghi tương ứng vào `sl_seed` trong `data/kehoach.json` để Kế hoạch & tiến độ nhận ngày đổ thực tế. Không còn ô nhập tay.
 - QA/QC có 4 tab: Dashboard, Sản lượng thi công (bản gốc tiendo.js chế độ sl), Mặt bằng workdone (qaqc.js, % theo zone, xuất PDF qua lib/jspdf.min.js), Báo cáo (ngày/tuần/tháng đều là ghi chú văn bản, không xem PDF trong app). Báo cáo tuần/tháng: OCR rồi chạy `tools/pipeline/extract_weekly_monthly.py` (ghi thêm sm/w/p vào qaqc.json). % zone đang đổ theo đợt nằm ở trường `p` trong workdone.json (ước tính, cập nhật khi có báo cáo mới).
+
+## 07/12/2026 (bv-v59)
+- Thiết kế: 02-106 (Layout T1) thay trang 4 bằng bản cập nhật 07/12 (rev giữ 03).
+- Shop: thêm STR.013 (chi tiết thép dầm Zone 1.2 + 2.1 tầng 1, 44 trang, đang trình) → chunk s013_0..5.
+- BPTC: thêm MOS.038, MOS.039 (Cốp pha - Bê tông, đang trình), MB Logistic T1 (Tổ chức công trường).
+- Thiết bị: tab mới (khoá mật khẩu) – data/thietbi.json + chunk e<key>_<n>; 99 PDF (chi phí, kiểm tra, bàn giao, tần số, hồ sơ khác), OCR tìm kiếm; thietbi.js. File .xlsb chưa đọc.
