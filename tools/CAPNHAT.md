@@ -62,3 +62,9 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 ## 07/12/2026 (bv-v61)
 - Thiết bị: 2 mục con – "Sổ kho" (data/sokho.json, dựng từ 08_THIET_BI/9-7 FSO_Sổ kho_30-11-2026.xlsb: tồn = nhập − xuất, bấm dòng xem lịch sử nhập/xuất) và "Hồ sơ thiết bị" (sắp theo hạng mục → loại hồ sơ → nhà cung cấp → ngày).
 - Cập nhật sổ kho: chuyển .xlsb → .ods bằng soffice, chạy work13/kho/build_kho.py (đọc sheet BÁO CÁO TỒN KHO + NHẬP DỮ LIỆU).
+
+## bv-v62 — Khóa theo tên BCH + nhật ký truy cập
+- Mọi màn khóa (kh, qa, qs, eq) có ô Họ tên + mật khẩu; tên phải có trong danh sách BCH (file 101126-FSO-SOL-Danh_sach_BCH, sheet DSNS) — trong index.html chỉ lưu mã băm (BCHL), khớp không phân biệt hoa/thường/dấu, chấp nhận cả phần trước @ của email.
+- Menu có 🔒/🔓; chân menu hiện tên đang đăng nhập + nút Đăng xuất.
+- Nhật ký gửi vào bv_visits (không đổi schema): doc = "Tên|chi tiết"; ev = login/denied/enter/leave/return/logout/open.
+- Cập nhật danh sách BCH: tính lại băm 'fso-bch|'+chuẩn hóa tên (sha256, 20 ký tự đầu) rồi sửa BCHL.
