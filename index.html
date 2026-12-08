@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(){if(window.top===window&&innerWidth>760&&!/[?&]frame=1/.test(location.search)){window.__DESK=1;location.replace('desk.html'+location.search+location.hash);}})();</script><script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].indexOf(e.key)>-1)e.preventDefault()});var l=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-l<350&&!(e.target.closest&&e.target.closest('#st')))e.preventDefault();l=n},{passive:false})})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].indexOf(e.key)>-1)e.preventDefault()});var l=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-l<350&&!(e.target.closest&&e.target.closest('#st')))e.preventDefault();l=n},{passive:false})})();</script>
 <meta name="theme-color" content="#0f4c5c">
 <title>VPM - Quản lý Dự án</title><meta name="apple-mobile-web-app-title" content="VPM">
 <style>
@@ -119,6 +119,26 @@ body.dro #dr{transform:none}body.dro #drb{opacity:1;pointer-events:auto}
 body.dept .tabs,body.dept #sf{display:none}body.dept .hr{margin-bottom:0}body.dept #app{padding:0}#tdf{display:block;width:100%;height:calc(100dvh - 78px);border:0;background:#fff}.tdo{position:fixed;right:10px;bottom:10px;background:rgba(15,58,71,.92);color:#fff;border-radius:20px;padding:8px 13px;font-size:12.5px;text-decoration:none;z-index:5}.gd{padding:14px 12px 40px}.gd h2{margin:4px 0}.gs{color:var(--mute);margin:0 0 12px;font-size:13.5px}.gi{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.gi summary{padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}.gi summary::-webkit-details-marker{display:none}.gi div{padding:0 14px 12px;font-size:14px;line-height:1.55}.gi div p{margin:6px 0}.gi ul{margin:6px 0;padding-left:20px}.gi li{margin:3px 0}.soon{text-align:center;padding:60px 20px;color:var(--mute)}.soon .ic{font-size:48px}.soon h2{color:var(--fg,inherit);margin:10px 0 6px}
 .dh{display:flex;align-items:center;gap:10px}#hm{border:0;background:var(--accbg);border-radius:10px;font-size:20px;width:40px;height:40px;cursor:pointer;flex:none}.dh .dt{display:flex;flex-direction:column}.pj{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}.pj .ic{font-size:34px}.pj b{font-size:16px;display:block}.pj small{color:var(--mute)}.gate{max-width:360px;margin:50px auto;text-align:center;padding:0 16px}.gate .ic{font-size:44px}.gate input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--card);color:inherit}.gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.gate .er{color:#c0392b;min-height:20px;font-size:13.5px}details.flt{margin:8px 0}details.flt>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;list-style:none}details.flt>summary::-webkit-details-marker{display:none}details.flt>summary small{font-weight:400;color:var(--mute)}
 #qro{position:fixed;inset:0;z-index:60;background:#0b2c35;transform:translateY(100%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}#qro.on{transform:none;visibility:visible;transition:transform .28s ease}#qro iframe{position:relative;z-index:1;width:100%;height:100%;border:0;background:#fff}#qro .ql{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;pointer-events:none;opacity:.8}
+
+/* ---------- giao diện máy tính / web rộng ---------- */
+@media(min-width:1000px){
+body{padding-left:300px}
+#dr{transform:none!important;width:300px;z-index:10;box-shadow:none;border-right:1px solid var(--line);transition:none}
+#drb{display:none}#mn{display:none}
+header{padding:14px 28px 12px}
+.brand{margin-bottom:10px}.brand b{font-size:19px}
+.hr{max-width:760px}
+.tabs{flex-wrap:wrap;overflow:visible;margin-top:12px;max-width:900px}.tab{flex:0 0 auto}
+main{max-width:1400px;padding:18px 28px 60px}
+body.dept header{padding-bottom:8px}
+.grp>h3{text-align:left;align-items:center}.grp>h3>span:first-child{flex:1;text-align:left}.row{padding:8px 14px;font-size:14px}
+.chips{gap:8px}
+#ins{padding:8px 28px}
+#qro iframe{max-width:520px;margin:0 auto;display:block;box-shadow:0 0 40px rgba(0,0,0,.5)}
+#qro{background:#0b1a1f}
+.gate{margin-top:80px}
+}
+@media(min-width:1500px){main{max-width:1600px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -582,7 +602,7 @@ const SB={u:'https://ppdxqcrckbwckqzumlwy.supabase.co',k:'sb_publishable_obBOmHz
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let VID='';try{VID=localStorage.getItem('bv_vid')||'';if(!VID){VID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).slice(0,36);localStorage.setItem('bv_vid',VID);}}catch(e){VID=VID||'ns-'+Math.random().toString(36).slice(2,10);}
 const PLAT=/iPhone|iPad|iPod/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':/Windows/.test(navigator.userAgent)?'Windows':/Mac/.test(navigator.userAgent)?'Mac':'Khác';
-function track(ev,doc){ if(window.__DESK)return; try{ fetch(SB.u+'/rest/v1/bv_visits',{method:'POST',keepalive:true,headers:{apikey:SB.k,Authorization:'Bearer '+SB.k,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({vid:VID,ev,doc:((getUsr()||doc)?(getUsr()?getUsr()+'|':'')+(doc?String(doc):''):'').slice(0,120)||null,plat:PLAT,mode:STANDALONE?'app':'web',ua:navigator.userAgent.slice(0,200)})}).catch(()=>{}); }catch(e){} }
+function track(ev,doc){ try{ fetch(SB.u+'/rest/v1/bv_visits',{method:'POST',keepalive:true,headers:{apikey:SB.k,Authorization:'Bearer '+SB.k,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({vid:VID,ev,doc:((getUsr()||doc)?(getUsr()?getUsr()+'|':'')+(doc?String(doc):''):'').slice(0,120)||null,plat:PLAT,mode:STANDALONE?'app':'web',ua:navigator.userAgent.slice(0,200)})}).catch(()=>{}); }catch(e){} }
 track('open');
 /* ---------- cài đặt ứng dụng ---------- */
 let DEF=null; const ov=$('#ov'),ovb=$('#ovb');

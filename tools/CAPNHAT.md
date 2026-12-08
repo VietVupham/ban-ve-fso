@@ -73,3 +73,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 ## 08/12/2026 (bv-v64)
 - Thiết kế: khôi phục bộ 261117 về bản gốc (trang 4 = 02-106 rev 03 ngày 17/11); thêm bộ mới 261207 (1 trang: 02-106 Layout T1 cập nhật 07/12) → chunk d261207_0.
 - bv-v65: sửa vỡ giao diện trên máy tính: bỏ document.write, dùng desk.html (khung điện thoại 430px chứa index.html?frame=1).
+- bv-v66: giao diện máy tính (≥1000px): menu cố định bên trái, nội dung rộng, bỏ khung điện thoại; desk.html chỉ còn chuyển hướng về index.html.
