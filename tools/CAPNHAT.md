@@ -69,3 +69,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - Nhật ký gửi vào bv_visits (không đổi schema): doc = "Tên|chi tiết"; ev = login/denied/enter/leave/return/logout/open.
 - Cập nhật danh sách BCH: tính lại băm 'fso-bch|'+chuẩn hóa tên (sha256, 20 ký tự đầu) rồi sửa BCHL.
 - bv-v63: bỏ 🔒 thừa trong dòng phụ của menu (chỉ giữ biểu tượng bên phải).
+
+## 08/12/2026 (bv-v64)
+- Thiết kế: khôi phục bộ 261117 về bản gốc (trang 4 = 02-106 rev 03 ngày 17/11); thêm bộ mới 261207 (1 trang: 02-106 Layout T1 cập nhật 07/12) → chunk d261207_0.
