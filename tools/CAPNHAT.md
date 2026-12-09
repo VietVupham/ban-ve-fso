@@ -76,3 +76,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - bv-v66: giao diện máy tính (≥1000px): menu cố định bên trái, nội dung rộng, bỏ khung điện thoại; desk.html chỉ còn chuyển hướng về index.html.
 - bv-v67: sửa tô sáng mục menu đang chọn (Kế hoạch/QA không còn giữ highlight của mục trước).
 - bv-v68: tab Thiết kế có nút '🔄 Cập nhật sổ' → mở claude.ai/new với lệnh điền sẵn (khung từ mốc 7h/13h gần nhất đến nay) để chạy tác vụ Email brief + đồng bộ app; ghi sự kiện req_update.
+- bv-v69: nút Cập nhật sổ → lệnh rà soát TOÀN BỘ email từ 03/10/2026 (mọi folder + từ khóa), đối chiếu flows chống trùng, đồng bộ 5 collection.
