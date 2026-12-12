@@ -77,3 +77,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - bv-v67: sửa tô sáng mục menu đang chọn (Kế hoạch/QA không còn giữ highlight của mục trước).
 - bv-v68: tab Thiết kế có nút '🔄 Cập nhật sổ' → mở claude.ai/new với lệnh điền sẵn (khung từ mốc 7h/13h gần nhất đến nay) để chạy tác vụ Email brief + đồng bộ app; ghi sự kiện req_update.
 - bv-v69: nút Cập nhật sổ → lệnh rà soát TOÀN BỘ email từ 03/10/2026 (mọi folder + từ khóa), đối chiếu flows chống trùng, đồng bộ 5 collection.
+- bv-v70 (12/12): Shop: thêm STR.014 "Thép sàn Zone 1.2 + 2.1 tầng 1" (file 10/12, 32 trang, đang trình; bìa ghi STR.009 do copy danh mục cũ) và scan duyệt 013d (STR.013.A, 56 trang) → 013 thành "Đã có bản duyệt". BPTC: MOS.038 & 039 bản B đã duyệt (chuyển từ đang trình), dựng lại 031.A và 025.A. QR: đợt 10 (485 tem, 10/14 file – thiếu 0111–0114 cột vì tên file có dấu ~ không stage được).
