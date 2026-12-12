@@ -195,7 +195,7 @@ function vOv(){
   h+='<h3>Ngày đổ bê tông · khối lượng · quân cần (zone chưa đổ)</h3>';
   h+=(open.length?fgroup(open,l=>l.map(z=>zcard(z,d,false)).join('')):'<div class="tdn">Tất cả zone của lựa chọn này đã đổ BT.</div>');
   if(dn.length)h+=`<details class="tdmd" data-k="done-ov"><summary>Zone đã đổ BT (${dn.length})</summary>${dn.map(z=>`<div class="tdcard" style="border-left-color:${COL.ok}"><b>${esc(z.k)}</b> · ${esc(z.ntp)}<div class="tdm">${pourLine(z,d)}</div></div>`).join('')}</details>`;
-  h+='<h3>Biểu đồ nhân lực, tiến độ và các mốc</h3>'+chart(it,fl==='all');
+  h+='<div class="tdn">Biểu đồ nhân lực và tiến độ đã chuyển sang tab <b>Dashboard</b>.</div>';
   h+=stepsHtml(false);
   return h+`<div class="tdn"><b>Cách tính.</b> Kế hoạch lấy từ file bố trí quân REV49 (19/11). <b>Khối lượng đã làm</b> = số quân thực tế các ngày đã qua (bảng giấy 19–26/11 và báo cáo quân số) × năng suất theo kế hoạch của tổ đó; zone đã đổ BT tính 100%, cốp pha tính xong khi thép đã nghiệm thu. <b>Quân cần</b> = khối lượng còn lại ÷ năng suất ÷ số ngày còn đến ngày đổ. Dòng đỏ = quân KH các ngày còn lại không đủ làm hết khối lượng còn lại. Hầm B1 tính trên khối lượng còn lại tại 19/11.</div>`;
 }

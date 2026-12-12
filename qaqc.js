@@ -8,7 +8,7 @@ const dm=d=>d.slice(8)+'/'+d.slice(5,7);
 const link=i=>'https://drive.google.com/file/d/'+i+'/view';
 const CAT={c:['Cột','#d62828'],v:['Vách','#7b2cbf'],ds:['Dầm sàn','#1d4ed8']};
 const ACT={bt:['Đổ bê tông','#d62828',5],nt:['Nghiệm thu','#0a8f6f',4],th:['Lắp thép','#1d4ed8',3],cf:['Cốp pha','#e36414',2],bd:['Bảo dưỡng','#7a8b99',1]};
-let D=null,W=null,K=null,TAB=(function(){try{return sessionStorage.getItem('qa_tab')||'dash'}catch(e){return'dash'}})();
+let D=null,W=null,K=null,TAB=(function(){try{return sessionStorage.getItem('qa_tab')||'sl'}catch(e){return'dash'}})();
 let st={k:'d',q:'',n:40},wd={fl:'B1',cat:'c'};
 function css(){if(document.getElementById('qrcss'))return;const s=document.createElement('style');s.id='qrcss';s.textContent=`
 .qrw{--s1:#257de0;--s2:#f47230;--s3:#00a888;--g:#d9dedb;--tx:var(--ink);--tm:var(--mute);padding:10px 12px 40px;max-width:760px;margin:0 auto}
@@ -263,11 +263,11 @@ function repView(box){
   box.querySelectorAll('details.qrc[data-id]').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const p=d.querySelector('.plan');if(p&&!p.dataset.done){p.dataset.done=1;p.innerHTML=dayPlan(byc.get(d.dataset.id))}}));
   const m=box.querySelector('#qrmore');if(m)m.onclick=()=>{st.n+=40;const y=scrollY;repView(box);scrollTo(0,y);};
 }
-const TABS=[['dash','Dashboard'],['sl','Sản lượng thi công'],['wd','Mặt bằng workdone'],['rep','Báo cáo']];
+const TABS=[['sl','Sản lượng thi công'],['wd','Mặt bằng workdone'],['rep','Báo cáo']];
 function main(box){
   box.innerHTML=`<div class="qrw" style="padding-bottom:0"><div class="bar">${TABS.map(([k,l])=>`<button class="chip" data-tab="${k}" aria-pressed="${TAB===k}">${l}</button>`).join('')}</div></div><div id="qrbody"></div>`;
   box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;try{sessionStorage.setItem('qa_tab',TAB)}catch(e){}main(box)});
-  const bd=box.querySelector('#qrbody');({dash,sl:slView,wd:wdView,rep:repView}[TAB]||dash)(bd);
+  const bd=box.querySelector('#qrbody');({sl:slView,wd:wdView,rep:repView}[TAB]||slView)(bd);
 }
 window.QR_={open(box){css();box.innerHTML='<div class="qrw"><p class="qrn">Đang tải…</p></div>';
   const g=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
