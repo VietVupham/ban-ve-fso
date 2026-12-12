@@ -4,8 +4,9 @@
 const $=s=>document.querySelector(s);
 const DM={cf:24.76/100,th:5.0},HE=1.375,PER={cf:HE/DM.cf,th:HE/DM.th};
 const WK=['CN','T2','T3','T4','T5','T6','T7'],ST=['Chưa đặt','Đã đặt','Đang về','Đã về'];
-const NTPS=['VGC','GDcons','Trọng'];
-let K=null,tab='ov',fl=(function(){try{return localStorage.getItem('td_fl2')||'B1'}catch(e){return'B1'}})(),zsel=null,RK='td_rep2',MK='td_mat',bdate=null,OPEN=new Set(),TIMER=null;
+const NTPS=['VGC','GDcons','Trọng'],NT2=['VGC','GDcons','Trọng','Đức Thịnh','Út','Chính','Trần Đình'];
+let K10=null;const WIN=()=>{const v=+ld('td_win',3);return v>=1&&v<=14?v:3;};
+let K=null,tab='ov',fl=(function(){try{return localStorage.getItem('td_fl3')||'T1'}catch(e){return'T1'}})(),zsel=null,RK='td_rep2',MK='td_mat',bdate=null,OPEN=new Set(),TIMER=null;
 const SBU='https://ppdxqcrckbwckqzumlwy.supabase.co/rest/v1/rpc/',SBK='sb_publishable_obBOmHzVr55kpb2eG2BwAQ_wcNW7tkg';
 let DEV='';try{DEV=localStorage.getItem('bv_vid')||localStorage.getItem('td_dev')||'';if(!DEV){DEV='d-'+Math.random().toString(36).slice(2,12);localStorage.setItem('td_dev',DEV);}}catch(e){DEV=DEV||'d-'+Math.random().toString(36).slice(2,12);}
 const FLN={B1:'Hầm B1',T1:'Tầng 1'};
@@ -47,21 +48,23 @@ function apl(it,j){ // quân thực tế của đầu việc ngày j (null = ch�
 function lastPct(it,d){const r=reps(),a=it.id,b=`${it.floor}|${it.zone}|ds|${it.kind}`;for(let i=r.length-1;i>=0;i--){const p=r[i].pct;if(!p||(d&&r[i].date>d))continue;const k=p[a]!=null&&p[a]!==''?a:p[b]!=null&&p[b]!==''?b:null;if(k)return{v:+p[k],date:r[i].date};}return null;}
 function planPct(it,i){let s=0;for(let j=0;j<i&&j<it.plan_qty.length;j++)s+=it.plan_qty[j];return Math.min(100,s/it.total*100);}
 const RATE=it=>{const q=sum(it.plan_qty),p=sum(it.plan_ppl);return q>0&&p>0?q/p:PER[it.kind];}; // KL làm được / người-ngày theo kế hoạch của chính tổ đó
-const sibTh=it=>K.items.find(x=>x.floor===it.floor&&x.zone===it.zone&&x.kind==='th');
+const sibTh=it=>K.items.find(x=>x.floor===it.floor&&x.zone===it.zone&&x.kind==='th'&&(x.sub||'')===(it.sub==='cc'||it.sub==='cv'?'tc':it.sub==='cf'?'th':''));
+const isCol=it=>it.sub==='cc'||it.sub==='tc'||it.sub==='cv';
 function calc(it,t0,d){ // KL đã làm ước tính: số quân thực tế các ngày đã qua (chỉ số < t0) × năng suất; zone đã đổ BT = 100%
-  const r=RATE(it);let est=0,pa=0,pk=0,miss=0;
+  const r=RATE(it);let est=it.base?it.base.q:0,pa=0,pk=0,miss=0;
   for(let j=0;j<t0&&j<N();j++){const v=apl(it,j),pl=it.plan_ppl[j]||0;pk+=pl;if(v!=null){est+=v*r;pa+=v;}else if(pl>0)miss++;}
   let act=Math.min(100,est/it.total*100);
   const a=lastPct(it,d);if(a&&a.v>act)act=a.v;
   if(it.kind==='cf'){const sb=sibTh(it),b=sb&&lastPct(sb,d);if(b&&b.v>=99.5)act=100;} // thép đã nghiệm thu thì cốp pha đã xong
   const pz=pouredDate(it.floor,it.zone);if(pz&&pz<=d)act=100;
+  if(isCol(it)&&it.pour<d)act=100; // cột/vách đã qua ngày đổ theo báo cáo ngày
   return{act,pa,pk,miss,est,r};
 }
 function info(it,d){
   const t=ix(d),t0=Math.min(Math.max(t,0),N()),i=Math.min(Math.max(t,0),N()-1),pi=ix(it.pour);
   const pp=planPct(it,t0),c=calc(it,t0,d),act=c.act,r=c.r;
   const done=act>=99.5,rem=done?0:it.total*(1-act/100);
-  const dl=t>pi?0:Math.max(0,pi-Math.max(t,0)+1),dlc=Math.max(1,dl);
+  const dl=t>pi?0:Math.max(0,pi-Math.max(t,0)+1),dlc=Math.max(1,dl>0?dl:WIN());
   let pn=0;for(let j=Math.max(t,0);j<=Math.min(pi,N()-1);j++)pn+=it.plan_ppl[j]||0;
   const capKH=pn*r,short=done?0:Math.max(0,rem-capKH),gap=act-pp,sev=done?0:Math.max(-gap,short/it.total*100);
   const lateF=!done&&sev>=3,xp=Math.max(0,rem/(r*dlc)-(dl>0?pn/dl:0)),st=done?'ok':(pp<0.5&&act<0.5&&!lateF)?'na':lateF?(xp>=3||gap<-10?'bd':'wn'):gap>=-3?'ok':'wn';
@@ -142,8 +145,8 @@ details.tdmd>summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 
 .tdok{width:56px;height:56px;border-radius:50%;background:#2e8b57;color:#fff;font-size:34px;line-height:56px;margin:0 auto 8px}
 .tdsvg{width:100%;height:auto;min-width:640px}
 `;document.head.appendChild(s);}
-const head=()=>{const d=todayS();return`<div class="tds">Kết cấu vành khăn Hầm B1 và Tầng 1 · hôm nay ${dow(d)} ${dm(d)}</div>`};
-function flbar(){return`<div class="tdfl"><label for="flsel">Tầng</label><select id="flsel" style="border-color:${fl==='all'?'#3d4a50':FC[fl]}"><option value="B1"${fl==='B1'?' selected':''}>Hầm B1</option><option value="T1"${fl==='T1'?' selected':''}>Tầng 1</option><option value="all"${fl==='all'?' selected':''}>Tất cả (chia theo tầng)</option></select></div>`;}
+const head=()=>{const d=todayS();return`<div class="tds">Kết cấu vành khăn Tầng 1 và Hầm B1 · hôm nay ${dow(d)} ${dm(d)}</div>`};
+function flbar(){return`<div class="tdfl"><label for="flsel">Tầng</label><select id="flsel" style="border-color:${fl==='all'?'#3d4a50':FC[fl]}"><option value="T1"${fl==='T1'?' selected':''}>Tầng 1</option><option value="B1"${fl==='B1'?' selected':''}>Hầm B1</option><option value="all"${fl==='all'?' selected':''}>Tất cả (chia theo tầng)</option></select></div>`;}
 const legend=()=>`<div class="tdlg">${['ok','wn','bd','na'].map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')}</div>`;
 function maps(sel,mode){ // mode 'go' = bấm pin mở tab Zone; 'f' = lọc
   const d=todayS(),fls=fl==='all'?['B1','T1']:[fl];let h='';
@@ -207,16 +210,34 @@ function vOv(){
 }
 function zoneChips(){const d=todayS();return`<div class="tdz">${zonesF().map(z=>`<button data-zs="${esc(z.k)}" aria-pressed="${z.k===zsel}" style="--c:${COL[zInfo(z,d).st]}">${esc(z.k)}</button>`).join('')}</div>`;}
 function dayGrid(it,d){
-  const x=info(it,d),t=ix(d),pi=ix(it.pour),a=Math.max(0,Math.min(it.plan_ppl.findIndex(v=>v>0)-1,Math.max(t,0))),b=Math.min(N()-1,Math.max(pi,a+6,clampI(d)+2));
-  let h='<div class="tdw"><table class="tdtb"><tr><th></th>'+K.dates.slice(a,b+1).map((y,j)=>`<th class="${a+j===t?'today':''}">${dow(y)}<br>${dm(y)}${a+j===pi?'<br><b>đổ BT</b>':''}</th>`).join('')+'</tr>';
-  const row=(lab,fn,cls)=>{h+=`<tr><td>${lab}</td>`+K.dates.slice(a,b+1).map((y,j)=>{const o=fn(a+j);return`<td class="${cls}${a+j===t?' today':''}${o&&o[1]?' late':''}">${o?o[0]:'·'}</td>`;}).join('')+'</tr>'};
+  const x=info(it,d),t=ix(d),pi=ix(it.pour),W=WIN(),r=x.r,f0=it.plan_ppl.findIndex(v=>v>0),lateP=!x.done&&t>pi;
+  const a=Math.max(0,Math.min(f0<0?0:f0-(it.base?0:1),Math.max(t,0)));
+  let b=lateP?t+W-1:Math.max(pi,t+2);b=Math.min(N()-1,Math.max(b,a+6));
+  const todayA=apl(it,t),endD=lateP?t+W-1:pi,from=todayA!=null?t+1:t,days=Math.max(1,endD-from+1),rem2=Math.max(0,x.rem-(todayA!=null?todayA*r:0));
+  const need=j=>x.done||j<t||j>endD?null:(j===t&&todayA!=null?null:rem2/(r*days));
+  const dd=it.kind==='th'?2:1;
+  let h='<div class="tdw"><table class="tdtb"><tr><th></th>'+K.dates.slice(a,b+1).map((y,j)=>`<th class="${a+j===t?'today':''}">${dow(y)}<br>${dm(y)}${a+j===pi?'<br><b>đổ BT</b>':a+j>pi&&!x.done&&a+j<=endD?'<br><b class="late">chậm +'+(a+j-pi)+'</b>':''}</th>`).join('')+'</tr>';
+  const row=(lab,fn,cls)=>{h+=`<tr><td>${lab}</td>`+K.dates.slice(a,b+1).map((y,j)=>{const o=fn(a+j);return`<td class="${cls}${a+j===t?' today':''}${o&&o[1]==='l'?' late':''}">${o?(o[1]==='p'?'<i style="opacity:.6">'+o[0]+'</i>':o[1]==='a'?'<b>'+o[0]+'</b>':o[0]):'·'}</td>`;}).join('')+'</tr>'};
   row('Quân KH',j=>it.plan_ppl[j]?[it.plan_ppl[j]]:null,'k');
   row('Quân thực tế',j=>{const v=apl(it,j);return v==null?null:[v]},'t');
-  row('Quân cần để kịp',j=>{if(x.done||j<Math.max(t,0)||j>pi)return null;return[f1(x.pplNeed,0),x.pplNeed>(it.plan_ppl[j]||0)+0.5]},'t');
-  row(`KL KH (${it.unit})`,j=>it.plan_qty[j]?[f1(it.plan_qty[j],1)]:null,'k');
-  return h+'</table></div>';}
-const KN=(it,z)=>it.kind==='th'?'Cốt thép':z.floor==='B1'?'Cốp pha đất':'Cốp pha sàn';
-const KS=(it)=>it.kind==='th'?'Thép':'Cốp pha';
+  const nd=j=>{ // quân cần để kịp: có số thực tế → lấy thực tế; ngày qua chưa có số → lấy KH; ngày tới → tính lại theo định mức
+    const v=apl(it,j);if(j<=t&&v!=null)return[v,'a'];
+    if(j<t)return it.plan_ppl[j]?[it.plan_ppl[j],'p']:null;
+    const n=need(j);return n==null?null:[f1(n,0),n>(it.plan_ppl[j]||0)+0.5?'l':'n'];};
+  row('Quân cần để kịp',nd,'t');
+  row(`KL (${it.unit})`,j=>{const c=nd(j);if(!c)return it.plan_qty[j]?[f1(it.plan_qty[j],dd),'p']:null;const q=c[1]==='a'||c[1]==='p'?(c[1]==='a'?c[0]*r:it.plan_qty[j]||0):(+String(c[0]).replace(',','.'))*r;return[f1(q,dd),c[1]==='l'?'l':c[1]];},'k');
+  return h+'</table></div><div class="tds">Đậm = số thực tế · nghiêng mờ = ngày chưa có số thực tế (lấy theo kế hoạch) · đỏ = quân cần để kịp'+(lateP?` (đã quá ngày đổ, cộng thêm ${W} ngày chậm, giữ quân thực tế)`:'')+'. KL ngày có quân thực tế = quân × định mức.</div>';}
+function causeNote(z,d){
+  const t=ix(d),L=[],its=K.items.filter(i=>i.floor===z.floor);
+  let sa=0,sp=0,n=0;for(let j=Math.max(0,t-7);j<t;j++){const a=K.act_total&&K.act_total[j],p=sum(its.map(i=>i.plan_ppl[j]));if(a!=null&&p>0){sa+=a;sp+=p;n++;}}
+  if(n>=2&&sa<sp*0.92)L.push(`quân thực tế bình quân ${n} ngày qua chỉ ${f1(sa/n,0)} người/ngày so với kế hoạch ${f1(sp/n,0)} (thiếu ${f1((1-sa/sp)*100,0)}%)`);
+  const col=z.items.filter(i=>isCol(i)&&!poured(z)&&i.pour>=d);if(col.length)L.push('cột/vách bể của zone chưa đổ xong nên chưa vào được dầm sàn hết');
+  const tv=thepVe(z);if(tv&&tv>d)L.push('thép dầm sàn chưa về, kế hoạch về '+dm(tv));
+  if(K10&&z.floor==='T1'){const fr=Object.entries(K10.t1.free).filter(([k,v])=>v<0&&k>=d).map(e=>e[0]);if(fr.length)L.push(`quân kế hoạch cả tầng vượt năng lực ${K10.t1.cap} người/ngày (${dm(fr[0])}–${dm(fr[fr.length-1])}), nên đội không đủ người cho mọi zone cùng lúc`);
+    const nt=(K10.notes||[]).filter(o=>o.d<=d).slice(-1)[0];if(nt)L.push(`TVGS nhắc ngày ${dm(nt.d)}: ${nt.t.length>150?nt.t.slice(0,150)+'…':nt.t}`);}
+  return`<div class="tdm" style="border-left:4px solid #8a5a00;padding-left:8px;background:rgba(224,161,0,.1)"><b>Nguyên nhân chậm:</b> ${L.length?L.join('; ')+'.':'chưa đủ số liệu để xác định, cần nhập thêm quân thực tế theo zone.'}</div>`;}
+const KN=(it,z)=>it.task&&it.sub?it.task:it.kind==='th'?'Cốt thép':z.floor==='B1'?'Cốp pha đất':'Cốp pha sàn';
+const KS=(it)=>it.sub?it.task:it.kind==='th'?'Thép':'Cốp pha';
 const KD=it=>it.kind==='th'?1:0;
 function thepVe(z){const th=z.items.find(i=>i.kind==='th');if(!th)return null;if(K.thep_ve&&K.thep_ve[z.k])return K.thep_ve[z.k];const j=th.plan_ppl.findIndex(v=>v>0);return j>=0?K.dates[j]:null;}
 function pourLine(z,d){const pd=poured(z),n=diff(d,z.pour);
@@ -234,6 +255,7 @@ function zcard(z,d,full){
   if(m.bt)h+=`<tr><td><b>Bê tông</b><br><small>m³</small></td><td>${f1(m.bt,0)}</td><td class="t">${pd?f1(m.bt,0):0}<br><small>${pd?'100':'0'}%</small></td><td>${pd?0:f1(m.bt,0)}</td><td colspan="2" class="tds" style="text-align:center">${pd?'đã đổ':'đổ '+dm(z.pour)}</td></tr>`;
   h+='</table></div><div class="tds">Quân KH / Quân cần = người mỗi ngày, trung bình từ hôm nay đến ngày đổ BT.</div>';
   late.forEach(({it,x})=>{h+=`<div class="tdm late">⚠ ${KN(it,z)}: còn ${f1(x.rem,KD(it))} ${it.unit} ${x.dl>0?'trong '+x.dl+' ngày':'– đã quá ngày đổ'} → cần <b>${f1(x.pplNeed,0)}</b> người/ngày, KH chỉ bố trí ${f1(x.pplPlan,0)} → <b>thiếu ${f1(Math.max(0,x.pplNeed-x.pplPlan),0)} người/ngày</b>.${x.avg3!=null?' 3 ngày qua thực tế TB '+f1(x.avg3,0)+' người/ngày'+(x.eta?' – giữ mức đó cần thêm '+x.eta+' ngày':''):''}</div>`;});
+  if(late.length||(!pd&&diff(d,z.pour)<0))h+=causeNote(z,d);
   if(!late.length&&xs.some(o=>!o.x.done))h+=`<div class="tdm" style="color:${COL.ok}">✔ Kịp ngày đổ nếu giữ quân theo kế hoạch.</div>`;
   const cg=xs.reduce((a,o)=>a+o.x.cong,0),pa=xs.reduce((a,o)=>a+o.x.pa,0),pk=xs.reduce((a,o)=>a+o.x.pk,0);
   if(cg>0)h+=`<div class="tds">Công còn lại theo định mức: <b>${f1(cg,0)} công</b> (≈ ${f1(cg/HE,0)} người làm 1 ngày 11h)${pk>0?' · đã dùng từ '+dm(K.dates[0])+' đến hôm qua: '+f1(pa,0)+' người-ngày (KH '+f1(pk,0)+')':''}</div>`;
@@ -248,7 +270,7 @@ function vZone(){
   let h=head()+mapBox(zsel,'f',true)+zoneChips();
   const list=(zsel?Z.filter(z=>z.k===zsel):Z).slice().sort((a,b)=>(poured(a)?1:0)-(poured(b)?1:0)||a.pour.localeCompare(b.pour));
   h+='<div class="tdn">Mỗi thẻ là một zone: ngày đổ BT, khối lượng tổng / đã làm / còn lại, quân KH và quân cần để kịp. Bấm "Từng ngày" để xem quân KH, thực tế và quân cần theo từng ngày.</div>';
-  h+=fgroup(list,l=>l.map(z=>zcard(z,d,true)).join(''));
+  h+=`<div class="tdf"><label>Nếu chậm hơn ngày đổ: tính quân để kịp trong</label><select id="winsel">${[2,3,5,7].map(v=>`<option value="${v}"${v===WIN()?' selected':''}>${v} ngày</option>`).join('')}</select></div>`+fgroup(list,l=>l.map(z=>zcard(z,d,true)).join(''));
   return h+`<div class="tdn">Năng suất lấy theo kế hoạch của từng tổ (khoảng ${f1(PER.cf,1)} m² cốp pha và ${f1(PER.th,2)} tấn thép mỗi người mỗi ngày 11h theo định mức Excel).</div>`;
 }
 function vMan(){
@@ -257,7 +279,10 @@ function vMan(){
   let h=head()+mapBox(zsel,'f',true)+zoneChips()+'<h3>Quân theo ngày: kế hoạch và thực tế</h3>'+chart(its,fl==='all'&&!zsel);
   h+='<h3>Tổ đội: cần bao nhiêu quân để kịp tiến độ</h3>';
   const CM={VGC:'VGC cộng',GDcons:'GDcons – ban ngày','Trọng':'Tổ Trọng'};
-  const tbl=(fi)=>{const l0=its.filter(it=>!fi||it.floor===fi);let t='<div class="tdw"><table class="tdtb"><tr><th rowspan=2>Tổ</th><th rowspan=2>Cam kết</th><th class="k">Kế hoạch</th><th class="t">Thực tế</th><th rowspan=2>Cần</th></tr><tr><th class="k">hôm nay</th><th class="t">hôm nay</th></tr>';
+  const tbl=(fi)=>{if(fi==='T1'&&K10){const rows=K10.t1.rows,days=Object.keys(K10.t1.day_tot);let t='<div class="tdw"><table class="tdtb"><tr><th>Tổ</th><th class="k">KH hôm nay</th><th class="t">TT hôm nay</th><th>KH 7 ngày tới</th></tr>';
+      let pt=0,p7=0;NT2.forEach(n=>{const mine=rows.filter(o=>o.team===n),pl=sum(mine.map(o=>o.ppl[d]||0)),w=sum(mine.map(o=>days.filter(y=>y>=d&&diff(d,y)<7).reduce((a,y)=>a+(o.ppl[y]||0),0)));pt+=pl;p7+=w;if(!pl&&!w)return;t+=`<tr><td><b>${n}</b></td><td class="k">${pl||'·'}</td><td class="t">—</td><td>${f1(w/7,0)}/ngày</td></tr>`;});
+      const at=K.act_total&&K.act_total[i];return t+`<tr><td><b>Tổng</b></td><td class="k"><b>${pt}</b></td><td class="t"><b>${at!=null?at:'—'}</b></td><td>${f1(p7/7,0)}/ngày</td></tr></table></div><div class="tds">KH theo bảng điều quân 09–20/12 (năng lực ${K10.t1.cap}). Thực tế là tổng cốp pha + cốt thép + tiện ren của cả công trường theo báo cáo ngày, chưa tách từng tổ.</div>`;}
+    const l0=its.filter(it=>!fi||it.floor===fi);let t='<div class="tdw"><table class="tdtb"><tr><th rowspan=2>Tổ</th><th rowspan=2>Cam kết</th><th class="k">Kế hoạch</th><th class="t">Thực tế</th><th rowspan=2>Cần</th></tr><tr><th class="k">hôm nay</th><th class="t">hôm nay</th></tr>';
     NTPS.forEach(n=>{let pl=0,tt=0,th=false,nd=0;l0.filter(it=>it.ntp===n&&it.pour>=d).forEach(it=>{const x=info(it,d);if(x.done)return;if((it.plan_ppl[i]||0)>0||(x.pp>0&&x.cur<x.pp)){pl+=it.plan_ppl[i]||0;nd+=x.pplNeed;}});
       l0.filter(it=>it.ntp===n).forEach(it=>{const v=apl(it,i);if(v!=null){tt+=v;th=true;}});const cm=K.commit[CM[n]][i];
       t+=`<tr><td><b>${n}</b></td><td>${fi?'—':cm}</td><td class="k">${pl}</td><td class="t">${th?tt:'—'}</td><td class="${!fi&&nd>cm+0.5?'late':''}">${f1(nd,0)}</td></tr>`;});return t+'</table></div>';};
@@ -266,25 +291,75 @@ function vMan(){
   h+='<h3>Theo zone: quân kế hoạch và thực tế từng ngày</h3>'+fgroup(Z.filter(z=>!zsel||z.k===zsel),l=>l.map(z=>zdet(z,d,'mn-'+z.k,z.items.map(it=>`<div class="tdcard" style="border-left-color:${COL[info(it,d).st]}"><b>${esc(it.task)}</b> <span class="tds">· ${esc(z.ntp)}</span>${dayGrid(it,d)}</div>`).join(''))).join(''));
   return h+'<div class="tds">Ô "·" = chưa có số. Thực tế ghi tay trong bảng giấy chỉ có từ 19/11.</div>';
 }
-function vPrep(){
-  const d=todayS(),M=ld(MK,{}),Z=zonesF();if(zsel&&!Z.find(z=>z.k===zsel))zsel=null;
-  let h=head()+mapBox(zsel,'f',true)+zoneChips()+`<div class="tdn">Danh mục sơ bộ theo khối lượng kế hoạch (chưa rà biện pháp thi công). Cột Kế hoạch: số lượng và ngày cần. Cột Thực tế: cập nhật trạng thái và ngày đã đặt/về. Dòng sắp đến hạn hoặc quá hạn mà chưa về hiện màu đỏ. Bấm zone để mở.</div>`;
-  const live=Z.filter(z=>z.pour>=d&&!poured(z)&&(!zsel||z.k===zsel));
-  h+=fgroup(live,l=>l.map(z=>{const m=K.kl[z.k],cf=z.items.find(i=>i.kind==='cf'),th=z.items.find(i=>i.kind==='th'),rows=[];
-    const fd=it=>{const j=it.plan_ppl.findIndex(v=>v>0);return j>=0?K.dates[j]:null};
-    if(th)rows.push({id:z.k+'|th',n:'Thép gia công về công trường (Povina)',q:f1(th.total,1)+' tấn',need:z.floor==='T1'?(K.thep_ve[z.k]||fd(th)):fd(th)});
-    if(cf&&z.floor==='T1')rows.push({id:z.k+'|cf',n:'Ván khuôn, giàn chống sàn',q:f1(cf.total,0)+' m²',need:fd(cf)});
-    rows.push({id:z.k+'|bt',n:'Bê tông + bơm + đội đổ (7 người)',q:f1(m.bt,0)+' m³',need:z.pour});
-    const R=rows.filter(r=>r.need).sort((a,b)=>a.need.localeCompare(b.need));
-    let late=0;R.filter(r=>!r.id.endsWith('|th')).forEach(r=>{const mm=M[r.id]||{};if(diff(d,r.need)<=3&&(mm.s||'Chưa đặt')!=='Đã về')late++;});
-    let t=`<div class="tdw"><table class="tdtb"><tr><th rowspan=2>Hạng mục</th><th colspan=2>Kế hoạch</th><th colspan=2>Thực tế</th></tr><tr><th class="k">SL</th><th class="k">Cần</th><th class="t">Trạng thái</th><th class="t">Ngày</th></tr>`;
-    R.forEach(r=>{const mm=M[r.id]||{},s=mm.s||'Chưa đặt',n=diff(d,r.need),lt=n<=3&&s!=='Đã về';
-      if(r.id.endsWith('|th')){t+=`<tr><td>${r.n}</td><td class="k">${r.q}</td><td class="k"><b>${dm(r.need)}</b><br><small>${n>0?'còn '+n+' ngày':n===0?'hôm nay':'quá '+(-n)+' ngày'}</small></td><td class="t" colspan="2" style="text-align:center;white-space:normal"><small>Thép về thực tế: lấy từ app QR thép khi tải tem lên</small></td></tr>`;return;}
-      t+=`<tr><td>${r.n}</td><td class="k">${r.q}</td><td class="k ${lt?'late':''}">${dm(r.need)}<br><small>${n>0?'còn '+n+' ngày':n===0?'hôm nay':'quá '+(-n)+' ngày'}</small></td><td class="t"><select data-m="${esc(r.id)}" style="width:92px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)">${ST.map(o=>`<option${o===s?' selected':''}>${o}</option>`).join('')}</select></td><td class="t"><input type="date" data-md="${esc(r.id)}" value="${mm.d||''}" style="width:118px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"></td></tr>`;});
-    return zdet(z,d,'pr-'+z.k,t+'</table></div>',late?`<b class="late">${late} mục cần chú ý</b>`:'');}).join(''));
-  if(!live.length)h+='<div class="tdn">Không có hạng mục cần chuẩn bị cho lựa chọn này (zone đã đổ).</div>';
+/* ---- KH T1–B4 (mục 10) ---- */
+const FF=x=>x?dm(x)+(x.slice(0,4)!=='2026'?'/'+x.slice(2,4):''):'—';
+function vKh(){
+  if(!K10)return head()+'<div class="tdn">Chưa tải được kế hoạch mục 10. Kiểm tra mạng rồi mở lại.</div>';
+  const T=K10.t1,B=K10.b2,d=todayS();
+  let h=`<div class="tds">Nguồn: ${esc(K10.src)} · bản ${dm(K10.date)}</div>`;
+  h+=`<h3>Tầng 1: ${esc(T.hdr)}</h3><div class="tdw"><table class="tdtb"><tr><th>Zone</th><th>Tổ</th><th>S m²</th><th>Cột</th><th>Sàn</th><th>BT cột/sàn/mũ (m³)</th><th>CP còn m²</th><th>Thép còn t</th></tr>`;
+  T.zones.forEach(z=>{h+=`<tr><td><b>${esc(z.name)}</b></td><td>${esc(z.ntp)}</td><td>${f1(z.area,0)}</td><td>${FF(z.colpour)}</td><td><b>${FF(z.pour)}</b></td><td>${f1(z.colv,1)} / ${f1(z.slv,1)} / ${f1(z.mcv,1)}</td><td>${f1(z.cf_rem,0)}</td><td>${f1(z.th_rem,1)}</td></tr>`;});
+  h+=`<tr><td colspan=5><b>Tổng</b></td><td>${f1(T.total.col,1)} / ${f1(T.total.slab,1)} / ${f1(T.total.mc,1)}</td><td colspan=2></td></tr></table></div>`;
+  h+='<div class="tds">Z1.1 gồm bể nước và phần Z3.2 (P11–P9). Thép về công trường: '+T.zones.map(z=>z.tv?esc(z.name.split(' ')[0])+': '+esc(z.tv.replace('Thép về: ','').replace('Thép về sàn ','sàn ')):'').filter(Boolean).join(' · ')+'</div>';
+  // bảng điều quân
+  const days=Object.keys(T.day_tot),agg={};
+  T.rows.forEach(o=>{const k=o.zone+'|'+o.task;(agg[k]=agg[k]||{zone:o.zone,task:o.task,v:{}});Object.entries(o.ppl).forEach(([dd,v])=>agg[k].v[dd]=(agg[k].v[dd]||0)+v);});
+  h+=`<h3>Bảng điều quân 09/12 → 20/12 (người/ngày)</h3><div class="tdw"><table class="tdtb"><tr><th>Zone · việc</th>${days.map(y=>`<th class="${y===d?'today':''}">${dm(y)}</th>`).join('')}</tr>`;
+  Object.values(agg).forEach(a=>{h+=`<tr><td>${esc(a.zone)} · ${esc(a.task)}</td>${days.map(y=>`<td class="k${y===d?' today':''}">${a.v[y]||'·'}</td>`).join('')}</tr>`;});
+  h+=`<tr><td><b>Tổng cần</b></td>${days.map(y=>`<td><b>${T.day_tot[y]}</b></td>`).join('')}</tr><tr><td>Năng lực ${T.cap}</td>${days.map(y=>`<td class="${T.free[y]<0?'late':''}">${T.free[y]>0?'+':''}${T.free[y]}</td>`).join('')}</tr></table></div><div class="tds">Dòng cuối: dư (+) hoặc thiếu (−) so với năng lực ${T.cap} người/ngày. Thiếu nghĩa là kế hoạch điều quân đã vượt năng lực của các tổ.</div>`;
+  // B2 đào đất
+  h+=`<h3>${esc(B.title)}</h3><div class="tdn">${esc(B.rule)}<br>${esc(B.depth)}</div><div class="tdw"><table class="tdtb"><tr><th>Zone</th><th>Nhóm</th><th>T1 đổ</th><th>Bắt đầu</th><th>Xong</th><th>KL m³</th></tr>`;
+  B.zones.forEach(z=>{h+=`<tr><td><b>${z.z}</b><br><small>${esc(z.ntp)}</small></td><td>${z.grp}</td><td>${z.t1?FF(z.t1):'—'}</td><td>${FF(z.start)}</td><td><b>${FF(z.end)}</b></td><td>${f1(z.vol,0)}</td></tr>`;});
+  h+=`<tr><td colspan=5><b>Tổng B2</b></td><td><b>${f1(sum(B.zones.map(z=>z.vol)),0)}</b></td></tr></table></div>`;
+  h+=`<details class="tdmd" data-k="kh-eq"><summary>Thiết bị và khối lượng đào theo ngày</summary><div class="tdw"><table class="tdtb"><tr><th>Thiết bị</th><th>SL</th><th>Năng suất</th></tr>${B.equip.map(e=>`<tr><td>${esc(e.n)}</td><td>${esc(e.q)}</td><td>${esc(e.p)}</td></tr>`).join('')}</table></div><div class="tdw"><table class="tdtb"><tr><th>Ngày</th><th>m³</th><th>%</th><th>Chuyến</th><th>Xe</th><th>Zone đào</th></tr>${B.daily.map(o=>`<tr><td>${o[0]}<br><small>${o[1]}</small></td><td>${f1(o[2],0)}</td><td>${o[3]}%</td><td>${o[4]}</td><td>${o[5]}</td><td style="white-space:normal">${esc(o[6])}</td></tr>`).join('')}</table></div><div class="tdn">${esc(B.gates)}</div></details>`;
+  // lịch B2-B4
+  const hasP2=f=>f==='B4';
+  ['B2','B3','B4'].forEach(f=>{h+=`<details class="tdmd" data-k="kh-${f}"${f==='B2'?' open':''}><summary>Hầm ${f}: đào xong và đổ bê tông</summary><div class="tdw"><table class="tdtb"><tr><th>Zone</th><th>Tổ</th><th>Đào xong</th><th>${f==='B4'?'Đổ móng':'Đổ BT'}</th>${hasP2(f)?'<th>Đổ sàn</th>':''}</tr>${K10.sched.filter(o=>o.fl===f).map(o=>`<tr><td><b>${o.z}</b>${o.note?'<br><small>'+esc(o.note)+'</small>':''}</td><td>${esc(o.ntp)}</td><td>${FF(o.dig_end)}</td><td>${FF(o.pour1)}</td>${hasP2(f)?`<td>${FF(o.pour2)}</td>`:''}</tr>`).join('')}</table></div></details>`;});
+  h+=`<h3>Mốc so với tiến độ tổng được duyệt 14/10/2026</h3><div class="tdw"><table class="tdtb"><tr><th>Hạng mục</th><th>Duyệt</th><th>Kế hoạch mới</th><th>Chênh</th></tr>${K10.miles.map(o=>`<tr><td>${esc(o.n)}<br><small>ID ${o.id}</small></td><td>${FF(o.a0)}–${FF(o.a1)}<br><small>${o.ad} ngày</small></td><td>${o.k0?FF(o.k0)+'–':'→'}${FF(o.k1)}${o.kd?'<br><small>'+o.kd+' ngày</small>':''}</td><td class="${o.off>0?'late':''}">${o.off>0?'+'+o.off+' ngày':'đúng'}</td></tr>`).join('')}</table></div>`;
+  h+=`<h3>Nhân lực tổng T1 → B4 (năng lực ${T.cap} người/ngày)</h3><div class="tdw"><table class="tdtb"><tr><th>Giai đoạn</th><th>Người/ngày</th><th>Công việc</th></tr>${K10.mp_peaks.map(o=>`<tr><td>${o[0]}</td><td><b>${o[1]}</b></td><td style="white-space:normal">${esc(o[2])}</td></tr>`).join('')}</table></div>`;
+  h+=`<details class="tdmd" data-k="kh-img"><summary>Bản kế hoạch gốc (6 trang) · bấm để xem</summary>${K10.images.map((u,i)=>`<div class="tds" style="margin-top:8px">${esc(K10.image_names[i])}</div><div class="tdw"><img src="${u}" style="width:100%;min-width:700px" loading="lazy" alt=""></div>`).join('')}</details>`;
   return h;
 }
+/* ---- Tính quân số theo định mức ---- */
+let DMS={fl:'T1',z:'Z1.2',S:'',th:'',start:'',pour:'',pct:0};
+function dmRef(){const o={};
+  if(K10)K10.t1.zones.forEach(z=>o['T1|'+z.k]={S:z.area,th:z.th_rem,cf:z.cf_rem,bt:z.slv+z.mcv});
+  if(K10)K10.b2.zones.forEach(z=>{if(z.s)o['B2|'+z.z]={S:z.s};});
+  Object.keys(K.kl||{}).forEach(k=>{if(k.startsWith('B1 ')){const m=K.kl[k];o['B1|'+k.slice(3)]={S:m.area,th:m.thep,cf:m.cf,bt:m.bt};}});return o;}
+function dmCalc(){
+  const S=+DMS.S,pc=Math.min(100,Math.max(0,+DMS.pct||0))/100,thT=DMS.th===''?S*K10.dm.th_per_m2:+DMS.th,ref=dmRef()[DMS.fl+'|'+DMS.z];
+  if(!(S>0)||!DMS.start||!DMS.pour)return'<div class="tdn">Nhập diện tích sàn, ngày bắt đầu và ngày đổ bê tông để tính.</div>';
+  const n=diff(DMS.start,DMS.pour)+1;if(n<1)return'<div class="tdn late">Ngày đổ phải sau hoặc bằng ngày bắt đầu.</div>';
+  const M=K10.dm,cc=S*M.cf*(1-pc),ct=thT*M.th*(1-pc),pc1=cc/(n*M.he),pt1=ct/(n*M.he),bt=S*M.bt_per_m2,tot=pc1+pt1;
+  const dev=ref&&ref.S?(S-ref.S)/ref.S*100:null;
+  let h=`<div class="tdsum"><div class="tdsm"><b>${f1(pc1,0)}</b><span>quân cốp pha/ngày</span><small>${f1(cc,0)} công</small></div><div class="tdsm"><b>${f1(pt1,0)}</b><span>quân cốt thép/ngày</span><small>${f1(ct,0)} công</small></div><div class="tdsm"><b>${f1(tot,0)}</b><span>tổng quân/ngày</span><small>${n} ngày làm</small></div></div>`;
+  h+=`<div class="tdw"><table class="tdtb"><tr><th>Hạng mục</th><th>Khối lượng</th><th>Công</th><th>Người/ngày (11h)</th></tr><tr><td>Cốp pha sàn (${f1(M.cf,4)} công/m²)</td><td>${f1(S*(1-pc),0)} m²</td><td>${f1(cc,0)}</td><td>${f1(pc1,1)}</td></tr><tr><td>Cốt thép (${M.th} công/tấn)</td><td>${f1(thT*(1-pc),1)} tấn</td><td>${f1(ct,0)}</td><td>${f1(pt1,1)}</td></tr><tr><td>Bê tông sàn + mũ cột (ước theo m²)</td><td>${f1(bt,0)} m³</td><td colspan=2>đội đổ ${M.team_bt} người</td></tr></table></div>`;
+  h+=`<div class="tds">Người/ngày = công ÷ (số ngày × ${M.he}); ${M.he} = 11 giờ ÷ 8 giờ. Ước BT = ${M.bt_per_m2} m³/m² theo tỉ lệ T1, thép dự kiến = ${M.th_per_m2} tấn/m² khi chưa nhập.</div>`;
+  if(tot>M.cap)h+=`<div class="tdalert">⚠ Cần ${f1(tot,0)} người/ngày, vượt năng lực ${M.cap} người/ngày. Nên kéo dài thêm ngày hoặc tăng tổ.</div>`;else h+=`<div class="tdok2">✔ Trong năng lực ${M.cap} người/ngày (chưa tính các zone khác làm cùng lúc).</div>`;
+  if(dev!=null){h+=Math.abs(dev)>3?`<div class="tdalert">⚠ Diện tích nhập ${f1(S,0)} m² lệch ${f1(dev,1)}% so với bản vẽ/kế hoạch (${f1(ref.S,0)} m²). Kiểm tra lại bản vẽ trước khi dùng.</div>`:`<div class="tdok2">✔ Khớp bản vẽ: ${f1(ref.S,0)} m² (lệch ${f1(dev,1)}%).</div>`;
+    if(ref.th!=null)h+=`<div class="tds">Đối chiếu với kế hoạch zone ${esc(DMS.fl+' '+DMS.z)}: cốp pha ${f1(ref.cf,0)} m², thép ${f1(ref.th,1)} tấn, BT ${f1(ref.bt,0)} m³.</div>`;}
+  else h+='<div class="tds">Zone này chưa có diện tích bản vẽ để đối chiếu, cần nhập tay từ bản vẽ.</div>';
+  return h;}
+function vDm(){
+  const ref=dmRef(),fls=['T1','B1','B2','B3','B4'],zs=Object.keys(ref).filter(k=>k.startsWith(DMS.fl+'|')).map(k=>k.split('|')[1]);
+  const sel=ref[DMS.fl+'|'+DMS.z];
+  let h=head()+`<div class="tdn">Nhập ngày hoàn thành theo kế hoạch và diện tích sàn. App tính quân cốp pha, cốt thép mỗi ngày theo định mức (cốp pha ${DM.cf*100} công/100 m², thép 5 công/tấn) và đối chiếu với diện tích trong bản vẽ.</div><div class="tdf">
+<label>Tầng</label><select id="dmf">${fls.map(f=>`<option${f===DMS.fl?' selected':''}>${f}</option>`).join('')}</select>
+<label>Zone (tự điền diện tích từ bản vẽ nếu có)</label><select id="dmz"><option value="">— nhập tay —</option>${zs.map(z=>`<option${z===DMS.z?' selected':''}>${esc(z)}</option>`).join('')}</select>
+<label>Diện tích sàn (m²)</label><input id="dmS" type="number" step="0.01" inputmode="decimal" value="${DMS.S}">
+<label>Khối lượng thép (tấn), để trống = ước theo m²</label><input id="dmT" type="number" step="0.1" inputmode="decimal" value="${DMS.th}">
+<label>Ngày bắt đầu</label><input id="dmA" type="date" value="${DMS.start}">
+<label>Ngày đổ bê tông theo kế hoạch</label><input id="dmB" type="date" value="${DMS.pour}">
+<label>Đã làm (%)</label><input id="dmP" type="number" min="0" max="100" inputmode="decimal" value="${DMS.pct}"></div><div id="dmo">${dmCalc()}</div>`;
+  return h;}
+function bindDm(r){
+  const g=id=>r.querySelector('#'+id);if(!g('dmS'))return;
+  const upd=()=>{DMS.S=g('dmS').value;DMS.th=g('dmT').value;DMS.start=g('dmA').value;DMS.pour=g('dmB').value;DMS.pct=g('dmP').value;g('dmo').innerHTML=dmCalc();};
+  ['dmS','dmT','dmA','dmB','dmP'].forEach(i=>g(i).oninput=upd);
+  g('dmf').onchange=()=>{DMS.fl=g('dmf').value;DMS.z='';draw();};
+  g('dmz').onchange=()=>{DMS.z=g('dmz').value;const o=dmRef()[DMS.fl+'|'+DMS.z];if(o){DMS.S=String(o.S);DMS.th=o.th!=null?String(o.th):'';}draw();};
+}
+
 /* ---- báo cáo ---- */
 const hhmm=ts=>{const x=new Date(ts);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
 /* ---- sản lượng theo BPTC hầm tổng thể ---- */
@@ -481,8 +556,8 @@ function vSl(){
   return h+`<h3>Nhật ký báo cáo</h3><div class="tdcard" id="tdboard" style="border-left-color:var(--acc2)">${boardSl()}</div><h3>Nhập sản lượng</h3><div class="tdf">`+formSl()+`<label>Ghi chú</label><textarea id="rn" rows="3"></textarea><button class="tdbtn" id="rsv">Gửi báo cáo sản lượng</button></div>`;
 }
 function popup(t,m){let p=$('#tdpop');if(p)p.remove();p=document.createElement('div');p.id='tdpop';p.className='tdpop';p.innerHTML=`<div class="tdpb"><div class="tdok">✓</div><h3>${t}</h3><p>${m}</p><button class="tdbtn" id="tdpx">Đóng</button></div>`;document.body.appendChild(p);$('#tdpx').onclick=()=>p.remove();p.onclick=e=>{if(e.target===p)p.remove();};}
-const V={ov:vOv,zn:vZone,mn:vMan,pr:vPrep};
-const TB=[['ov','Tổng quan'],['zn','Zone'],['mn','Nhân lực'],['pr','Chuẩn bị']];
+const V={ov:vOv,zn:vZone,mn:vMan,kh:vKh,dm:vDm};
+const TB=[['ov','Tổng quan'],['zn','Zone'],['mn','Nhân lực'],['kh','KH T1–B4'],['dm','Tính định mức']];
 function bindBoard(r){
   r.querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>{const v=b.dataset.bd;if(v==='r'){await sync();const e=$('#tdboard');if(e){e.innerHTML=board(MODE);bindBoard(e);}return;}const d=new Date((bdate||todayS())+'T00:00:00');d.setDate(d.getDate()+(+v));bdate=iso(d);const e=$('#tdboard');e.innerHTML=board(MODE);bindBoard(e);});
   r.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(!confirm('Xóa báo cáo này khỏi hệ thống?'))return;const id=b.dataset.rd;try{await rpc('td_del',{p_id:id,p_dev:DEV});}catch(e){alert('Chưa xóa được, kiểm tra mạng');return;}setRC(RC.filter(x=>x.id!==id));draw();});
@@ -490,7 +565,7 @@ function bindBoard(r){
 function draw(){
   const r=$('#tdr');if(!r)return;const y=window.scrollY;
   r.innerHTML=(MODE==='plan'?flbar()+`<div class="tdt">${TB.map(t=>`<button data-tb="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('')}</div>`+V[tab]():MODE==='qn'?vQn():vSl());
-  const fs=$('#flsel');if(fs)fs.onchange=()=>{fl=fs.value;try{localStorage.setItem('td_fl2',fl)}catch(e){}if(fl!=='all'&&zsel&&!zsel.startsWith(fl))zsel=null;draw();};
+  const fs=$('#flsel');if(fs)fs.onchange=()=>{fl=fs.value;try{localStorage.setItem('td_fl3',fl)}catch(e){}if(fl!=='all'&&zsel&&!zsel.startsWith(fl))zsel=null;draw();};
   r.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;draw();window.scrollTo(0,0);});
   r.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zsel=b.dataset.z;tab='zn';draw();window.scrollTo(0,0);});
   r.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{const k=b.dataset.pin;if(b.dataset.mode==='go'){zsel=k;tab='zn';draw();window.scrollTo(0,0);}else{zsel=zsel===k?null:k;draw();window.scrollTo(0,y);}});
@@ -498,7 +573,8 @@ function draw(){
   r.querySelectorAll('details[data-k]').forEach(e=>e.ontoggle=()=>{const k=e.dataset.k;if(e.open)OPEN.add(k);else OPEN.delete(k);});
   r.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{const M=ld(MK,{});(M[s.dataset.m]=M[s.dataset.m]||{}).s=s.value;sv(MK,M);draw();window.scrollTo(0,y);});
   r.querySelectorAll('[data-md]').forEach(s=>s.onchange=()=>{const M=ld(MK,{});(M[s.dataset.md]=M[s.dataset.md]||{}).d=s.value;sv(MK,M);});
-  bindBoard(r);
+  const ws=r.querySelector('#winsel');if(ws)ws.onchange=()=>{sv('td_win',+ws.value);draw();window.scrollTo(0,y);};
+  bindBoard(r);if(MODE==='plan'&&tab==='dm')bindDm(r);
   r.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{slTab=b.dataset.st;draw();window.scrollTo(0,0);});
   const sf=$('#slf');if(sf)sf.onchange=()=>{slF=sf.value;slZ=null;draw();};
   r.querySelectorAll('[data-slpin]').forEach(b=>b.onclick=()=>{slZ=slZ===b.dataset.slpin?null:b.dataset.slpin;draw();window.scrollTo(0,y);});
@@ -538,14 +614,14 @@ function tick(){
 window.TD={open:async function(el,mode){
   MODE=mode||'plan';QF.fl='B1';QF.z='';QF.who='';QF.d=null;
   css();el.innerHTML='<div id="tdr"><div class="tdn">Đang tải kế hoạch…</div></div>';
-  try{if(!K){const r=await fetch('data/kehoach.json',{cache:'no-cache'});K=await r.json();}}
+  try{if(!K){const r=await fetch('data/kehoach.json',{cache:'no-cache'});K=await r.json();}if(!K10)try{K10=await (await fetch('data/kh10.json',{cache:'no-cache'})).json();}catch(e2){}}
   catch(e){el.innerHTML='<div id="tdr"><div class="tdn">Chưa tải được dữ liệu kế hoạch. Kiểm tra mạng rồi mở lại.</div></div>';return;}
   RS=null;slTab='map';slF='B1';slZ=null;reps();draw();
   sync().then(ch=>{if(ch&&$('#tdr'))draw();});
   if(!TIMER)TIMER=setInterval(tick,45000);
 }};
 
-async function ensureK(){if(!K){const r=await fetch('data/kehoach.json',{cache:'no-cache'});K=await r.json();}RS=null;}
+async function ensureK(){if(!K){const r=await fetch('data/kehoach.json',{cache:'no-cache'});K=await r.json();}if(!K10)try{K10=await (await fetch('data/kh10.json',{cache:'no-cache'})).json();}catch(e2){}RS=null;}
 function zline(z,d){const m=K.kl[z.k]||{},pd=poured(z),n=diff(d,z.pour),tv=thepVe(z);
   let t=`${z.k} (${z.ntp}): `+(pd?`đã đổ BT ${dm(pd)} (KH ${dm(z.pour)})`:n>0?`chưa đổ, KH đổ ${dm(z.pour)}, còn ${n} ngày`:n===0?`KH đổ hôm nay ${dm(z.pour)}, chưa có báo cáo đã đổ`:`quá hạn đổ ${-n} ngày (KH ${dm(z.pour)}), chưa có báo cáo đã đổ`);
   z.items.forEach(it=>{const x=info(it,d);t+=`; ${KN(it,z)} ${f1(it.total,KD(it))} ${it.unit}: đã làm ${f1(x.act,0)}%`+(x.done?' (xong)':`, còn ${f1(x.rem,KD(it))}, cần ${f1(x.pplNeed,0)} người/ngày (KH ${f1(x.pplPlan,0)})${x.late?' → CHẬM':''}`);});

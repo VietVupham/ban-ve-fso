@@ -8,7 +8,11 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const diff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const n0=x=>(+x).toLocaleString('vi-VN',{maximumFractionDigits:0});
 const n1=x=>(+x).toLocaleString('vi-VN',{maximumFractionDigits:1});
-const FLN={B1:'Hầm B1',T1:'Tầng 1'};
+const FLN={B1:'Hầm B1',T1:'Tầng 1',B2:'Hầm B2',B3:'Hầm B3',B4:'Hầm B4'};
+const FLS=['T1','B1','B2','B3','B4','all'];
+let DF=(function(){try{return localStorage.getItem('db_fl')||'T1'}catch(e){return'T1'}})(),K10=null;
+const inF=f=>DF==='all'||DF===f;
+const nfl=t=>/tầng\s*1|\bT1\b/i.test(t)?'T1':/\bB[234]\b|hầm\s*B[234]/i.test(t)?(t.match(/B([234])/i)?'B'+t.match(/B([234])/i)[1]:'B1'):'B1';
 const CAT={c:'Cột',v:'Vách',ds:'Dầm sàn'};
 const C={plan:'#3b6fd4',act:'#e8702a',ok:'#2f9e63',warn:'#d99a1e',bad:'#d64545',mute:'#a8b3bd'};
 const ST={ok:['Đúng kế hoạch',C.ok],early:['Đổ sớm',C.ok],late:['Đổ trễ',C.warn],prog:['Đang đổ',C.warn],over:['Quá hạn chưa đổ',C.bad],wait:['Chưa đến hạn',C.mute]};
@@ -65,6 +69,7 @@ function pours(){
   K.items.forEach(it=>{const key=it.floor+' '+it.zone;if(seen[key])return;seen[key]=1;
     const e=W.ev.filter(e=>e.fl===it.floor&&e.z===it.zone&&e.c==='ds').sort((a,b)=>a.d.localeCompare(b.d))[0];
     rows.push({fl:it.floor,z:it.zone,k:key,plan:it.pour,act:e?e.d:null,part:!!(e&&e.st==='part'),ntp:it.ntp});});
+  if(K10)K10.sched.forEach(o=>{if(!o.pour1)return;rows.push({fl:o.fl,z:o.z,k:o.fl+' '+o.z,plan:o.pour1,act:null,part:false,ntp:o.ntp});});
   rows.forEach(r=>{
     if(r.act){const d=diff(r.plan,r.act);r.dev=d;r.s=r.part?'prog':d>0?'late':d<0?'early':'ok';}
     else{const d=diff(today,r.plan);r.rem=d;r.s=d<0?'over':'wait';}
@@ -92,8 +97,8 @@ function donut(parts,total,center){
 
 function lineChart(){
   const dates=K.dates,n=dates.length,today=iso(new Date());
-  const plan=dates.map((d,i)=>K.items.reduce((s,it)=>s+(it.plan_ppl[i]||0),0));
-  const act=dates.map((d,i)=>(K.act_total&&K.act_total[i]!=null)?K.act_total[i]:null);
+  const plan=dates.map((d,i)=>K.items.filter(it=>inF(it.floor)).reduce((s,it)=>s+(it.plan_ppl[i]||0),0));
+  const act=dates.map((d,i)=>(inF('T1')&&K.act_total&&K.act_total[i]!=null)?K.act_total[i]:null);
   const w=400,h=190,l=30,r=36,t=14,b=24,mx=nice(Math.max(...plan,...act.filter(v=>v!=null),10));
   const X=i=>l+(w-l-r)*(n<2?0:i/(n-1)),Y=v=>h-b-(h-b-t)*v/mx,bw=(w-l-r)/Math.max(1,n-1);
   let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Quân số theo ngày">`;
@@ -117,11 +122,11 @@ function lineChart(){
 }
 
 function barChart(){
-  const q=Q.d.slice(0,21).reverse(),vals=q.map(r=>(r.n||[]).length),mx=nice(Math.max(1,...vals));
+  const q=Q.d.slice(0,21).reverse(),NF=r=>(r.n||[]).filter(x=>DF==='all'||nfl(String(x))===DF),vals=q.map(r=>NF(r).length),mx=nice(Math.max(1,...vals));
   const w=400,h=160,l=26,r=6,t=8,b=22,sx=(w-l-r)/q.length,bw=Math.min(9,sx-4);
   let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Nghiệm thu mỗi ngày">`;
   for(let k=0;k<=4;k++){const v=mx*k/4,y=h-b-(h-b-t)*v/mx;s+=`<line x1="${l}" x2="${w-r}" y1="${y}" y2="${y}" stroke="#e3e8ec" stroke-width=".8"/><text x="${l-5}" y="${y+3}" text-anchor="end" ${AXT}>${Math.round(v)}</text>`;}
-  q.forEach((rw,i)=>{const cx=l+sx*(i+.5),hh=(h-b-t)*vals[i]/mx,nl=(rw.n||[]).map(x=>String(x).replace(/\s+/g,' ').slice(0,70)),tip=fdm(rw.d)+'\n'+vals[i]+' lượt nghiệm thu'+(nl.length?'\n• '+nl.slice(0,4).join('\n• ')+(nl.length>4?'\n… và '+(nl.length-4)+' lượt khác':''):'');
+  q.forEach((rw,i)=>{const cx=l+sx*(i+.5),hh=(h-b-t)*vals[i]/mx,nl=NF(rw).map(x=>String(x).replace(/\s+/g,' ').slice(0,70)),tip=fdm(rw.d)+'\n'+vals[i]+' lượt nghiệm thu'+(nl.length?'\n• '+nl.slice(0,4).join('\n• ')+(nl.length>4?'\n… và '+(nl.length-4)+' lượt khác':''):'');
     s+=`<rect x="${(cx-bw/2).toFixed(1)}" y="${(h-b-hh).toFixed(1)}" width="${bw}" height="${hh.toFixed(1)}" rx="${(bw/2.5).toFixed(1)}" fill="${C.ok}"/><rect class="hit" x="${(cx-sx/2).toFixed(1)}" y="${t}" width="${sx.toFixed(1)}" height="${h-b-t}"${T(tip)}/>`;
     if(i%4===0)s+=`<text x="${cx}" y="${h-7}" text-anchor="middle" ${AXT}>${dm(rw.d)}</text>`});
   return s+'</svg>';
@@ -142,6 +147,8 @@ function mixedChart(ord){
 }
 
 function mapChart(fl,P){
+  if(!inF(fl)&&DF!=='all'){fl=DF;}
+  if(!W.maps[fl])return'<p class="dbn">Chưa có mặt bằng chia zone cho '+FLN[fl]+'. Xem bảng zone và kế hoạch bên trên.</p>';
   const M=W.maps[fl],byz={};P.filter(r=>r.fl===fl).forEach(r=>byz[r.z]=r);
   const w=M.w,h=M.h;let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Mặt bằng ${FLN[fl]}"><image href="${M.img}" x="0" y="0" width="${w}" height="${h}" opacity=".55"/>`;
   Object.entries(M.z).forEach(([z,p])=>{
@@ -154,12 +161,13 @@ function mapChart(fl,P){
 }
 
 function build(el){
-  const today=iso(new Date()),P=pours(),L=lineChart(),DSs=docStats();
+  const today=iso(new Date()),P=pours().filter(r=>inF(r.fl)),L=lineChart(),DSs=docStats();
+  const NFx=r=>(r.n||[]).filter(x=>DF==='all'||nfl(String(x))===DF);
   const cnt=k=>P.filter(r=>grp(r)===k).length,done=P.filter(r=>r.act).length,over=cnt('over'),late=P.filter(r=>r.s==='late').length;
-  const lastQ=Q.d[0],wk=Q.d.slice(0,7).reduce((s,r)=>s+(r.n||[]).length,0),kg=DSs.ord.reduce((s,o)=>s+(o.kg||0),0),hk=HK&&HK.docs?HK.docs:[];
+  const lastQ=Q.d[0],wk=Q.d.slice(0,7).reduce((s,r)=>s+NFx(r).length,0),kg=DSs.ord.reduce((s,o)=>s+(o.kg||0),0),hk=HK&&HK.docs?HK.docs:[];
   const tile=(go,big,unit,label,extra,bad)=>`<button class="dbt${bad?' bad':''}" data-go="${go}"><b>${big}${unit?` <small>${unit}</small>`:''}</b><span>${label}</span>${extra||''}</button>`;
-  let h=`<div class="db"><h2>Dashboard công trường</h2><p class="sb">Five Star Odyssey · tổng hợp từ các tab · ${fdm(today)}. Chạm vào ô số để mở tab, chạm vào biểu đồ để xem chi tiết.</p>`;
-  h+=`<div class="sec">Tóm tắt</div><div class="dbk">`
+  let h=`<div class="db"><h2>Dashboard công trường</h2><p class="sb">Five Star Odyssey · tổng hợp từ các tab · ${fdm(today)}. Chạm vào ô số để mở tab, chạm vào biểu đồ để xem chi tiết.</p><div class="dbch" id="dbfl" style="position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0">${FLS.map(f=>`<button data-df="${f}" class="${DF===f?'on':''}">${f==='all'?'Tất cả':f}</button>`).join('')}</div>`;
+  h+=`<div class="sec">Tóm tắt · ${DF==='all'?'tất cả các tầng':FLN[DF]}</div><div class="dbk">`
    +tile('kh',done+'/'+P.length,'zone','đã đổ bê tông dầm sàn',(over||late)?`<i class="pill p-late">${over?over+' quá hạn':''}${over&&late?' · ':''}${late?late+' đổ trễ':''}</i>`:`<i class="pill p-ok">Đúng kế hoạch</i>`,over>0)
    +tile('kh',L.last?L.last.v:'–','người','quân số thực tế'+(L.last?' '+dm(L.last.d):''),L.last&&L.last.p?`<i class="pill ${L.last.v>=L.last.p?'p-ok':'p-warn'}">Kế hoạch ${L.last.p}</i>`:'')
    +tile('qa',wk,'lượt','nghiệm thu 7 báo cáo gần nhất',lastQ?`<i class="pill p-wait">Mới nhất ${dm(lastQ.d)}</i>`:'')
@@ -183,20 +191,24 @@ function build(el){
   h+=`<div class="sec">Tiến độ đổ bê tông dầm sàn</div>`+card(done+' trong '+P.length+' zone đã đổ'+(over?', '+over+' zone quá hạn':''),'Biểu đồ tròn: tỷ lệ zone theo tình trạng. Chạm vào lát tròn hoặc dòng chú giải để xem danh sách zone.',
     `<div class="dbdn">${donut(parts,P.length,[done+'/'+P.length,'zone đã đổ'])}<div class="lg">${parts.map((p,i)=>`<div data-i="${i}"${T(p.tip)}><i style="background:${p.c}"></i>${esc(p.n)}<b>${p.v}</b></div>`).join('')}</div></div>`);
   h+=card('Chi tiết từng zone','Bảng: chạm vào một dòng để xem ngày kế hoạch, ngày thực tế và số ngày lệch.',
-    ['B1','T1'].map(f=>{const rs=P.filter(r=>r.fl===f);return rs.length?`<div style="font-weight:700;font-size:12.5px;margin:8px 0 2px">${FLN[f]}</div><table class="dbz"><tr><th>Zone</th><th>Tổ đội</th><th class="r">Kế hoạch</th><th class="r">Thực tế</th><th>Tình trạng</th></tr>${rs.map(r=>`<tr${T(FLN[r.fl]+' · '+r.z+' ('+r.ntp+')\nKế hoạch đổ: '+fdm(r.plan)+'\nThực tế: '+(r.act?fdm(r.act):'chưa đổ')+'\n'+STX(r))}><td class="z">${esc(r.z)}</td><td>${esc(r.ntp||'')}</td><td class="r">${dm(r.plan)}</td><td class="r">${r.act?dm(r.act):'–'}</td><td><span class="pill ${PCL(r)}">${esc(STX(r))}</span></td></tr>`).join('')}</table>`:''}).join(''));
-  h+=card('Bản đồ zone trên mặt bằng','Bản đồ: màu theo tình trạng đổ bê tông. Chạm vào zone để xem chi tiết.',`<div class="dbch">${['B1','T1'].map(f=>`<button data-mf="${f}" class="${MAPF===f?'on':''}">${FLN[f]}</button>`).join('')}</div><div id="dbmap">${mapChart(MAPF,P)}</div>`);
+    ['T1','B1','B2','B3','B4'].filter(inF).map(f=>{const rs=P.filter(r=>r.fl===f);return rs.length?`<div style="font-weight:700;font-size:12.5px;margin:8px 0 2px">${FLN[f]}</div><table class="dbz"><tr><th>Zone</th><th>Tổ đội</th><th class="r">Kế hoạch</th><th class="r">Thực tế</th><th>Tình trạng</th></tr>${rs.map(r=>`<tr${T(FLN[r.fl]+' · '+r.z+' ('+r.ntp+')\nKế hoạch đổ: '+fdm(r.plan)+'\nThực tế: '+(r.act?fdm(r.act):'chưa đổ')+'\n'+STX(r))}><td class="z">${esc(r.z)}</td><td>${esc(r.ntp||'')}</td><td class="r">${dm(r.plan)}</td><td class="r">${r.act?dm(r.act):'–'}</td><td><span class="pill ${PCL(r)}">${esc(STX(r))}</span></td></tr>`).join('')}</table>`:''}).join(''));
+  h+=card('Bản đồ zone trên mặt bằng','Bản đồ: màu theo tình trạng đổ bê tông. Chạm vào zone để xem chi tiết.',`<div class="dbch">${['T1','B1'].filter(inF).map(f=>`<button data-mf="${f}" class="${MAPF===f?'on':''}">${FLN[f]}</button>`).join('')}</div><div id="dbmap">${mapChart(MAPF,P)}</div>`);
 
-  h+=`<div class="sec">Khối lượng và nhân lực</div>`+card('Mức độ hoàn thành theo hạng mục','Thanh ngang: 100% là đã đổ bê tông xong hạng mục (theo báo cáo ngày). Chạm vào thanh để xem từng zone.',`<div class="dbx">${['B1','T1'].map(f=>`<div><div style="font-weight:700;font-size:12.5px">${FLN[f]}</div>${['c','v','ds'].map(c=>{const v=avgPct(f,c),zs=[...new Set(K.items.filter(i=>i.floor===f).map(i=>i.zone))];return`<div class="dbp"${T(FLN[f]+' · '+CAT[c]+': '+v+'% trung bình\n'+zs.map(z=>z+': '+pctOf(f,z,c)+'%').join(' · '))}><div class="h"><span>${CAT[c]}</span><b>${v}%</b></div><div class="tr"><div style="width:${v}%;background:${v>=100?C.ok:C.plan};border-radius:4px"></div></div></div>`}).join('')}</div>`).join('')}</div>`);
+  h+=`<div class="sec">Khối lượng và nhân lực</div>`+card('Mức độ hoàn thành theo hạng mục','Thanh ngang: 100% là đã đổ bê tông xong hạng mục (theo báo cáo ngày). Chạm vào thanh để xem từng zone.',`<div class="dbx">${['T1','B1'].filter(inF).map(f=>`<div><div style="font-weight:700;font-size:12.5px">${FLN[f]}</div>${['c','v','ds'].map(c=>{const v=avgPct(f,c),zs=[...new Set(K.items.filter(i=>i.floor===f).map(i=>i.zone))];return`<div class="dbp"${T(FLN[f]+' · '+CAT[c]+': '+v+'% trung bình\n'+zs.map(z=>z+': '+pctOf(f,z,c)+'%').join(' · '))}><div class="h"><span>${CAT[c]}</span><b>${v}%</b></div><div class="tr"><div style="width:${v}%;background:${v>=100?C.ok:C.plan};border-radius:4px"></div></div></div>`}).join('')}</div>`).join('')}</div>`);
   h+=card(L.cnt?`Quân số thực tế ${n0(L.aa)} người/ngày, kế hoạch ${n0(L.pp)} (${L.cnt} ngày gần nhất)`:'Quân số theo ngày','Biểu đồ đường: kế hoạch bố trí quân và quân số thực tế (số thực tế hiện có đến '+(L.last?dm(L.last.d):'–')+'). Chạm vào một ngày để xem số liệu.',L.svg);
   h+=`<div class="sec">Chất lượng</div>`+card(wk+' lượt nghiệm thu trong 7 báo cáo ngày gần nhất','Biểu đồ cột: số lượt nghiệm thu mỗi ngày (21 báo cáo gần nhất). Chạm vào cột để xem nội dung nghiệm thu.',barChart());
 
-  h+=`<div class="sec">Hồ sơ và vật tư</div>`;
+  if(K10&&(DF==='all'||/^B[234]$/.test(DF))){const fs=DF==='all'?['B2','B3','B4']:[DF];
+    h+=`<div class="sec">Kế hoạch hầm B2 → B4</div>`+card('Ngày đào xong và đổ bê tông','Bảng: chạm vào một dòng để xem ngày đào xong, ngày đổ bê tông và tổ đội.',fs.map(f=>`<div style="font-weight:700;font-size:12.5px;margin:8px 0 2px">${FLN[f]}</div><table class="dbz"><tr><th>Zone</th><th>Tổ đội</th><th class="r">Đào xong</th><th class="r">Đổ BT</th></tr>${K10.sched.filter(o=>o.fl===f).map(o=>`<tr${T(FLN[f]+' · '+o.z+'\nTổ đội: '+o.ntp+'\nĐào xong: '+(o.dig_end?fdm(o.dig_end):'–')+'\nĐổ BT: '+(o.pour1?fdm(o.pour1):'–')+(o.pour2?'\nĐổ sàn: '+fdm(o.pour2):''))}><td class="z">${o.z}</td><td>${esc(o.ntp)}</td><td class="r">${o.dig_end?dm(o.dig_end):'–'}</td><td class="r">${o.pour1?dm(o.pour1):'–'}</td></tr>`).join('')}</table>`).join(''));
+    h+=card('Mốc so với tiến độ tổng được duyệt 14/10/2026','Thanh: chênh lệch số ngày giữa kế hoạch mới và tiến độ duyệt. Chạm vào một mốc để xem.',`<div class="dbx">${K10.miles.map(o=>`<div class="dbp"${T(o.n+' (ID '+o.id+')\nDuyệt: '+fdm(o.a0)+' – '+fdm(o.a1)+'\nKế hoạch mới: '+(o.k0?fdm(o.k0)+' – ':'')+fdm(o.k1)+'\nChênh: '+(o.off?'+'+o.off+' ngày':'đúng'))}><div class="h"><span>${esc(o.n)}</span><b>${o.off?'+'+o.off+' ngày':'đúng'}</b></div><div class="tr"><div style="width:${Math.min(100,o.off*12)}%;background:${o.off>0?C.warn:C.ok};border-radius:4px"></div></div></div>`).join('')}</div>`);}
+  h+=`<div class="sec">Hồ sơ và vật tư (toàn dự án)</div>`;
   const seg=(label,a,p)=>`<div class="dbp"${T(label+'\nĐã duyệt: '+a+'\nĐang trình: '+p)}><div class="h"><span>${label}</span><b>${a}/${a+p}</b></div><div class="tr" style="display:flex"><div style="width:${a/Math.max(1,a+p)*100}%;background:${C.ok}"></div><div style="width:${p/Math.max(1,a+p)*100}%;background:${C.warn}"></div></div></div>`;
   h+=card('Tình trạng trình duyệt','Phần xanh là đã duyệt, phần vàng là đang trình.',seg('Bản vẽ shop',DSs.shop.ap,DSs.shop.pe)+seg('Biện pháp thi công',DSs.bp.ap,DSs.bp.pe));
   if(DSs.ord.length)h+=card('Thép gia công đã đặt: '+n1(kg/1000)+' tấn qua '+DSs.ord.length+' đợt','Biểu đồ kết hợp: cột là khối lượng mỗi đợt, đường là lũy kế. Chạm vào một đợt để xem.',mixedChart(DSs.ord));
   if(DSs.ds.list.length)h+=card('Bản vẽ thiết kế phát hành gần nhất','Chạm vào một dòng để xem nội dung đợt.',`<table class="dbz"><tr><th>Đợt</th><th>Nội dung</th><th class="r">Trang</th></tr>${DSs.ds.list.map(d=>`<tr${T(d.key.slice(0,6)+' · '+d.title+'\n'+(d.sub||'')+'\n'+d.np+' trang')}><td class="z">${esc(d.key.slice(0,6))}</td><td>${esc(d.title)}</td><td class="r">${d.np}</td></tr>`).join('')}</table>`);
   h+=`<p class="dbn">Dashboard chỉ đọc số liệu có sẵn trong app. Muốn sửa số liệu hãy vào tab gốc của từng phần.</p></div>`;
   el.innerHTML=h;
+  el.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{DF=b.dataset.df;try{localStorage.setItem('db_fl',DF)}catch(e){}if(DF==='B1'||DF==='T1')MAPF=DF;build(el);window.scrollTo(0,0);});
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(GO)GO(b.dataset.go)});
   el.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{MAPF=b.dataset.mf;el.querySelectorAll('[data-mf]').forEach(x=>x.classList.toggle('on',x.dataset.mf===MAPF));el.querySelector('#dbmap').innerHTML=mapChart(MAPF,P);});
   el.onclick=e=>{const t=e.target.closest('[data-tip]');if(!t)return;const c=t.closest('.dbc');if(!c)return;
@@ -208,8 +220,8 @@ function build(el){
 
 window.DB={open(el,go){css();GO=go;el.innerHTML='<div class="db"><p class="dbn">Đang tải số liệu…</p></div>';
   const g=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  Promise.all([K||g('data/kehoach.json'),W||g('data/workdone.json'),Q||g('data/qaqc.json'),g('data/hosokhac.json')]).then(a=>{
-    K=a[0];W=a[1];Q=a[2];HK=a[3];
+  Promise.all([K||g('data/kehoach.json'),W||g('data/workdone.json'),Q||g('data/qaqc.json'),g('data/hosokhac.json'),g('data/kh10.json')]).then(a=>{
+    K=a[0];W=a[1];Q=a[2];HK=a[3];K10=a[4];if(DF==='B1'||DF==='T1')MAPF=DF;
     if(!K||!W||!Q){el.innerHTML='<div class="db"><p class="dbn">Không tải được dữ liệu. Kiểm tra mạng rồi mở lại.</p></div>';return;}
     try{build(el)}catch(e){el.innerHTML='<div class="db"><p class="dbn">Lỗi dựng Dashboard: '+esc(e.message)+'</p></div>'}
   });}};
