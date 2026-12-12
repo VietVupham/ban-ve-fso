@@ -80,7 +80,7 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - bv-v70 (12/12): Shop: thêm STR.014 "Thép sàn Zone 1.2 + 2.1 tầng 1" (file 10/12, 32 trang, đang trình; bìa ghi STR.009 do copy danh mục cũ) và scan duyệt 013d (STR.013.A, 56 trang) → 013 thành "Đã có bản duyệt". BPTC: MOS.038 & 039 bản B đã duyệt (chuyển từ đang trình), dựng lại 031.A và 025.A. QR: đợt 10 (485 tem, 10/14 file – thiếu 0111–0114 cột vì tên file có dấu ~ không stage được).
 - bv-v71 (12/12): tab Thiết kế thêm bộ 261208 'Cầu thang, Ramp dốc phần ngầm' (23 trang, nguồn D:\VIET VU\01. DOCUMENT\01. FSO\01. BP02\261208...). Các trang cùng số hiệu ở bộ cũ được gắn 'đã có bản mới hơn'. Có gửi thông báo (bản vẽ thiết kế mới). Chưa nạp file Comment sheet của TVTK.
 - bv-v72 (12/12): nút Cập nhật sổ: lệnh mới gọi fire_trigger tác vụ 'Email brief chiều 13:00' (kèm text quét toàn bộ từ 03/10) vì chat thường không có ArtifactData nên không đồng bộ được 391+32 doc qua hội thoại.
-- bv-v74 (12/12): bỏ nút 'Cập nhật sổ' ở tab Thiết kế (Sổ tự cập nhật sau mỗi lần quét email 7h & 13h: Bước 3 của 2 tác vụ đã đồng bộ sang app).
+- bv-v74-75 (12/12): bỏ nút 'Cập nhật sổ' ở tab Thiết kế (Sổ tự cập nhật sau mỗi lần quét email 7h & 13h: Bước 3 của 2 tác vụ đã đồng bộ sang app).
 
 ## QUY TRÌNH KHI CHỦ APP BÁO "CẬP NHẬT" (từ 12/12/2026) – quét tất cả nguồn, không chờ chỉ định
 1. Ổ D (bản vẽ thiết kế): `D:\VIET VU\01. DOCUMENT\01. FSO\01. BP02` – liệt kê thư mục con; thư mục có mã ngày (YYMMDD) mới hơn bộ mới nhất trong data/design.json (hiện 261208) = bộ phát hành mới → stage PDF trong `Drawing\PDF` (và comment sheet) → dựng chunk d<key>_n + design.json (mẫu tools/pipeline: work13/add_d261208.py) → gửi thông báo qua notify.txt.
