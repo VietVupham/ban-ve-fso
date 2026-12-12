@@ -152,6 +152,7 @@ body.dept header{padding-bottom:8px}
     <button class="tab" role="tab" data-t="shop">Shop drawing</button>
     <button class="tab" role="tab" data-t="bptc">BPTC</button>
     <button class="tab" role="tab" data-t="qr">Tra thép QR</button>
+    <button class="tab" role="tab" data-t="rfx">RFI/RFC</button>
     <button class="tab" role="tab" data-t="design">Bản vẽ thiết kế</button>
     <button class="tab" role="tab" data-t="order">Đặt hàng thép</button>
   </div>
@@ -159,15 +160,14 @@ body.dept header{padding-bottom:8px}
 <div id="ins"><span id="inst">Cài app về điện thoại để mở nhanh, dùng cả khi mất mạng.</span><span><button id="insb">📲 Cài đặt</button> <button id="insx" aria-label="Để sau">✕</button></span></div>
 <div id="drb"></div>
 <nav id="dr" aria-label="Bộ phận"><div class="dh"><button id="hm" type="button" aria-label="Trang chủ" title="Trang chủ">🏠</button><span class="dt"><b>Dự án</b><span id="dpn">Five Star Odyssey</span></span></div>
-<button class="di" data-dept="db"><span class="ic">📈</span><span><b>Dashboard</b><small>Tổng hợp số liệu chính của tất cả các tab</small></span></button>
 <button class="di" data-dept="td"><span class="ic">📝</span><span><b>Thiết kế</b><small>Sổ theo dõi thiết kế: bản vẽ, thay đổi, RFI</small></span></button>
 <button class="di" data-dept="sb"><span class="ic">📐</span><span><b>Shop / BPTC</b><small>Bản vẽ shop, biện pháp thi công, đặt hàng thép</small></span></button>
 <button class="di" data-dept="qa"><span class="ic">✅</span><span><b>QA/QC</b><small>Sản lượng thi công · báo cáo</small></span></button>
 <button class="di" data-dept="qs"><span class="ic">📊</span><span><b>QS</b><small>Sắp ra mắt</small></span></button>
 <button class="di" data-dept="eq"><span class="ic">🏗️</span><span><b>Thiết bị</b><small>Hồ sơ thiết bị</small></span></button>
 <button class="di" data-dept="kh"><span class="ic">📅</span><span><b>Kế hoạch &amp; Tiến độ</b><small>Kế hoạch B1–T1, tiến độ thực tế, vật tư</small></span></button>
-<button class="di" data-dept="hk"><span class="ic">🗂️</span><span><b>Hồ sơ khác</b><small>Vật liệu, RFI, RFA/RFC</small></span></button>
 <button class="di" data-dept="hd" style="border-top:6px solid var(--line)"><span class="ic">📖</span><span><b>Hướng dẫn sử dụng</b><small>Cách dùng từng tab và bộ phận</small></span></button>
+<button class="di" data-dept="db"><span class="ic">📈</span><span><b>Dashboard</b><small>Tổng hợp số liệu chính của tất cả các tab</small></span></button>
 <div id="drv"><span id="synt">Đang kiểm tra dữ liệu…</span></div>
 </nav>
 <div id="pp"><div class="bx"><h3>🔔 Bật thông báo?</h3><p>Nhận thông báo ngay trên điện thoại khi có <b>bản vẽ shop / biện pháp thi công mới</b>. Có thể tắt bất cứ lúc nào trong cài đặt máy.</p><button class="y" id="ppy" type="button">Bật thông báo</button><button class="n" id="ppn" type="button">Để sau</button></div></div>
@@ -492,15 +492,14 @@ function render(){try{document.querySelectorAll('.di').forEach(b=>b.setAttribute
   if(state.dept==='td'&&isUnl()){;$('#app').innerHTML='<div class="tdbar"><span>Thông tin thiết kế (RFI, công văn, hồ sơ): xem tại link Sổ theo dõi thiết kế trên claude.ai</span></div><iframe id="tdf" title="Sổ theo dõi thiết kế" src="https://vietvupham.github.io/so-thiet-ke/?web=1" allow="clipboard-write; fullscreen"></iframe><a class="tdo" href="https://vietvupham.github.io/so-thiet-ke/?web=1" target="_blank" rel="noopener">Mở toàn màn hình ↗</a>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
   if(state.dept==='home'){$('#app').innerHTML='<div class="gd"><h2>Dự án</h2><p class="gs">Chọn dự án để mở.</p>'+PROJECTS.map(p=>`<button class="pj" data-pj="${p.id}"><span class="ic">📁</span><span><b>${esc(p.name)}</b><small>${esc(p.sub||'')}</small></span></button>`).join('')+'</div>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current','false'));document.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{state.proj=b.dataset.pj;state.dept='sb';render();});return;}
   if(LOCKED.includes(state.dept)&&!isUnl()){document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));$('#app').innerHTML='<div class="gate"><div class="ic">🔒</div><h2>Mục này đang khóa</h2><p>Chỉ thành viên BCH công trường được mở. Nhập họ tên và mật khẩu dự án.</p><input id="gus" type="text" autocomplete="username" placeholder="Họ và tên (có trong danh sách BCH)"><input id="gpw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><div class="er" id="ger"></div><button id="gok" type="button">🔓 Mở khóa</button></div>';const go=async()=>{const nm=$('#gus').value.trim(),v=$('#gpw').value;if(!nm){$('#ger').textContent='Vui lòng nhập họ tên';return}const role=BCHL[await bhash(nm)];if(role===undefined||await sha(v)!==curProj().pw){$('#ger').textContent='Tên không có trong danh sách BCH hoặc sai mật khẩu';track('denied',nm.slice(0,40));return}try{localStorage.setItem('bv_unl_'+state.proj,'1');localStorage.setItem('bv_usr',nm)}catch(e){_un[state.proj]=1;_un.usr=nm}track('login',role);render();};$('#gok').onclick=go;$('#gus').onkeydown=$('#gpw').onkeydown=e=>{if(e.key==='Enter')go()};return;}
-  if(state.dept==='db'){$('#app').innerHTML='<div id="dbh"></div>';const go=()=>window.DB.open($('#dbh'),d=>{state.dept=d;render();window.scrollTo(0,0)});if(window.DB)go();else{const sc=document.createElement('script');sc.src='dashboard.js?v=2';sc.onload=go;document.head.appendChild(sc);}return;}
-  if(state.dept==='hk'){$('#app').innerHTML='<div id="hkh"></div>';const go=()=>window.HK_.open($('#hkh'));if(window.HK_)go();else{const sc=document.createElement('script');sc.src='hosokhac.js?v=1';sc.onload=go;document.head.appendChild(sc);}return;}
+  if(state.dept==='db'){$('#app').innerHTML='<div id="dbh"></div>';const go=()=>window.DB.open($('#dbh'),d=>{if(d==='rfx'){state.dept='sb';state.tab='rfx'}else state.dept=d;render();window.scrollTo(0,0)});if(window.DB)go();else{const sc=document.createElement('script');sc.src='dashboard.js?v=3';sc.onload=go;document.head.appendChild(sc);}return;}
   if(state.dept==='qa'){$('#app').innerHTML='<div id="qrh"></div>';const go=()=>window.QR_.open($('#qrh'));if(window.QR_)go();else{const sc=document.createElement('script');sc.src='qaqc.js?v=6';sc.onload=go;document.head.appendChild(sc);}return;}
-  if(state.dept==='kh'){$('#app').innerHTML='<div id="tdh"></div>';const go=()=>window.TD.open($('#tdh'),'plan');if(window.TD)go();else{const sc=document.createElement('script');sc.src='tiendo.js?v=14';sc.onload=go;document.head.appendChild(sc);}return;}
+  if(state.dept==='kh'){$('#app').innerHTML='<div id="tdh"></div>';const go=()=>window.TD.open($('#tdh'),'plan');if(window.TD)go();else{const sc=document.createElement('script');sc.src='tiendo.js?v=15';sc.onload=go;document.head.appendChild(sc);}return;}
   if(state.dept==='eq'){window.VER_=VER;$('#app').innerHTML='<div id="eqh"></div>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));const go=()=>window.EQ_.open($('#eqh'));if(window.EQ_)go();else{const sc=document.createElement('script');sc.src='thietbi.js?v=3';sc.onload=go;document.head.appendChild(sc);}return;}
   if(state.dept!=='sb'){const n={qs:['📊','QS'],eq:['🏗️','Thiết bị']}[state.dept];$('#app').innerHTML=`<div class="soon"><div class="ic">${n[0]}</div><h2>Bộ phận ${n[1]}</h2><div>Mục này đang được xây dựng. Sẽ cập nhật sau khi bạn gửi nội dung cho bộ phận này.</div></div>`;document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
   document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(!state.q&&b.dataset.t===state.tab)));
-  $('#app').innerHTML = state.q ? renderSearch() : (state.tab==='shop'?renderShop():state.tab==='design'?renderDesign():state.tab==='order'?renderOrder():renderBptc());
+  $('#app').innerHTML = state.q ? renderSearch() : (state.tab==='rfx'?renderRfx():state.tab==='shop'?renderShop():state.tab==='design'?renderDesign():state.tab==='order'?renderOrder():renderBptc());
   window.scrollTo(0,0);
   try{const t=document.querySelector('.tab[aria-selected=true]');if(t)t.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}
 }
@@ -519,6 +518,7 @@ $('#app').addEventListener('click',e=>{
   if(r){ const it=RES[+r.dataset.res]; const list=RES.slice(0,80).map(x=>(x.src==='b'||x.src==='d')?x.p:Object.assign({src:'s'},x.p)); openViewer(list,+r.dataset.res,state.q); return; }
 });
 let QF=null;
+function renderRfx(){setTimeout(()=>{const go=()=>window.HK_.open($('#rfxh'));if(window.HK_)go();else{const sc=document.createElement('script');sc.src='hosokhac.js?v=2';sc.onload=go;document.head.appendChild(sc);}},0);return '<div id="rfxh"></div>';}
 function openQR(back){const o=$('#qro');if(!QF||back){if(QF)QF.remove();QF=document.createElement('iframe');QF.title='Tra thép QR';QF.allow='camera; fullscreen';QF.src='qr/index.html?app=1&emb=1'+(back?'&back=1':'');o.appendChild(QF);}o.classList.add('on');try{history.pushState({qr:1},'')}catch(e){}}
 function closeQR(pop){const o=$('#qro');o.classList.remove('on');try{QF&&QF.contentWindow.stopCam&&QF.contentWindow.stopCam()}catch(e){}if(!pop&&history.state&&history.state.qr){try{history.back()}catch(e){}}}
 window.addEventListener('popstate',()=>{if($('#qro').classList.contains('on'))closeQR(true)});

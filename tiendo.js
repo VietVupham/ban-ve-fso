@@ -82,6 +82,8 @@ const FC={B1:'#6a4c93',T1:'#1d7a8c'};
 const chip=st=>`<span class="tdc" style="background:${COL[st]}">${LAB[st]}</span>`;
 const bar=(pp,act,col,hd)=>`<div class="tdb" style="background:${col}33"><i style="width:${Math.min(100,act==null?0:act)}%;background:${col}"></i><u style="left:${Math.min(100,pp)}%"></u><span class="tdbt">${act==null?'TT chưa nhập %'+(hd!=null?' (huy động '+f1(hd,0)+'%)':''):'TT '+f1(act,0)+'%'} · KH ${f1(pp,0)}%</span></div>`;
 function css(){if($('#tdcss'))return;const s=document.createElement('style');s.id='tdcss';s.textContent=`
+.tdsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tdsm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}.tdsm b{display:block;font-size:24px;font-weight:800;line-height:1.1}.tdsm span{display:block;font-size:12.5px;margin-top:3px}.tdsm small{display:block;font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.3}
+
 #tdr{max-width:980px;margin:0 auto;padding:10px 12px calc(40px + env(safe-area-inset-bottom))}
 #tdr h3{font-size:15px;margin:18px 0 6px}
 .tdfl{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;display:flex;gap:6px}
@@ -186,18 +188,22 @@ function vOv(){
   it.forEach(x=>{const f=info(x,d),w=wgt(x);W+=w;P+=f.pp*w;A+=f.act*w;kq+=x.plan_ppl[i]||0;if(f.pplAct!=null){tq+=f.pplAct;tqh=true;}});
   const open=Z.filter(z=>!poured(z)),dn=Z.filter(z=>poured(z)),nxt=open.filter(z=>z.pour>=d)[0]||open[0];
   const lateZ=open.filter(z=>zInfo(z,d).late>0);
-  let h=head()+`<div class="tdcols"><div class="tdcol kh"><h4>Kế hoạch</h4><div class="v">${nxt?dm(nxt.pour):'—'}</div><div class="s">đổ BT tiếp theo${nxt?': '+esc(nxt.k):''}</div><div class="v" style="margin-top:6px">${f1(P/W,0)}%</div><div class="s">khối lượng KH đến đầu hôm nay</div><div class="v" style="margin-top:6px">${kq} người</div><div class="s">quân KH hôm nay</div></div>
-  <div class="tdcol tt"><h4>Thực tế</h4><div class="v">${dn.length}/${Z.length} zone</div><div class="s">đã đổ BT (theo báo cáo ngày)</div><div class="v" style="margin-top:6px">${f1(A/W,0)}%</div><div class="s">khối lượng đã làm (ước tính)</div><div class="v" style="margin-top:6px">${tqh?tq+' người':'chưa có'}</div><div class="s">quân thực tế hôm nay</div></div></div>`;
-  h+=mapBox(null,'go',true);
-  h+=`<h3>Việc hôm nay</h3>`+(fgroup(it.filter(x=>(x.plan_qty[i]||0)>0||(x.plan_ppl[i]||0)>0),l=>{let t=`<div class="tdw"><table class="tdtb"><tr><th>Zone · việc</th><th class="k">KH quân</th><th class="t">TT quân</th><th class="k">KL kế hoạch</th></tr>`;
-    l.forEach(x=>{const q=x.plan_qty[i]||0,p=x.plan_ppl[i]||0,a=apl(x,i);t+=`<tr><td>${esc(x.floor+' '+x.zone)} · ${esc(x.task)}${d===x.pour?' <b>(ngày đổ)</b>':''}</td><td class="k">${p}</td><td class="t">${a==null?'—':a}</td><td class="k">${q?f1(q,1)+' '+x.unit:'—'}</td></tr>`;});return t+'</table></div>';})||'<div class="tds">Không có việc theo kế hoạch hôm nay.</div>');
-  h+=lateZ.length?`<div class="tdalert">⚠ ${lateZ.length} zone đang chậm so với ngày đổ BT: ${lateZ.map(z=>esc(z.k)).join(', ')}. Quân KH không đủ để kịp, xem dòng đỏ bên dưới.</div>`:`<div class="tdok2">✔ Các zone chưa đổ đang đạt kế hoạch.</div>`;
-  h+='<h3>Ngày đổ bê tông · khối lượng · quân cần (zone chưa đổ)</h3>';
-  h+=(open.length?fgroup(open,l=>l.map(z=>zcard(z,d,false)).join('')):'<div class="tdn">Tất cả zone của lựa chọn này đã đổ BT.</div>');
+  const box=(v,l,s)=>`<div class="tdsm"><b>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
+  let h=head()+`<div class="tdsum">`
+    +box(dn.length+'/'+Z.length,'zone đã đổ BT',nxt?'Tiếp theo: '+esc(nxt.k)+' · '+dm(nxt.pour):'Đã đổ hết')
+    +box(f1(A/W,0)+'%','khối lượng đã làm','Kế hoạch: '+f1(P/W,0)+'%')
+    +box(tqh?tq:'–','quân thực tế hôm nay','Kế hoạch: '+kq+' người')
+    +`</div>`;
+  h+=lateZ.length?`<div class="tdalert">⚠ ${lateZ.length} zone đang chậm so với ngày đổ BT: ${lateZ.map(z=>esc(z.k)).join(', ')}. Quân kế hoạch không đủ để kịp.</div>`:`<div class="tdok2">✔ Các zone chưa đổ đang đạt kế hoạch.</div>`;
+  const today=fgroup(it.filter(x=>(x.plan_qty[i]||0)>0||(x.plan_ppl[i]||0)>0),l=>{let t=`<div class="tdw"><table class="tdtb"><tr><th>Zone · việc</th><th class="k">KH quân</th><th class="t">TT quân</th><th class="k">KL kế hoạch</th></tr>`;
+    l.forEach(x=>{const q=x.plan_qty[i]||0,p=x.plan_ppl[i]||0,a=apl(x,i);t+=`<tr><td>${esc(x.floor+' '+x.zone)} · ${esc(x.task)}${d===x.pour?' <b>(ngày đổ)</b>':''}</td><td class="k">${p}</td><td class="t">${a==null?'—':a}</td><td class="k">${q?f1(q,1)+' '+x.unit:'—'}</td></tr>`;});return t+'</table></div>';});
+  if(today)h+='<h3>Việc hôm nay</h3>'+today;
+  if(open.length)h+='<h3>Zone chưa đổ bê tông</h3>'+fgroup(open,l=>l.map(z=>zcard(z,d,false)).join(''));
   if(dn.length)h+=`<details class="tdmd" data-k="done-ov"><summary>Zone đã đổ BT (${dn.length})</summary>${dn.map(z=>`<div class="tdcard" style="border-left-color:${COL.ok}"><b>${esc(z.k)}</b> · ${esc(z.ntp)}<div class="tdm">${pourLine(z,d)}</div></div>`).join('')}</details>`;
-  h+='<div class="tdn">Biểu đồ nhân lực và tiến độ đã chuyển sang tab <b>Dashboard</b>.</div>';
+  h+=mapBox(null,'go',false);
   h+=stepsHtml(false);
-  return h+`<div class="tdn"><b>Cách tính.</b> Kế hoạch lấy từ file bố trí quân REV49 (19/11). <b>Khối lượng đã làm</b> = số quân thực tế các ngày đã qua (bảng giấy 19–26/11 và báo cáo quân số) × năng suất theo kế hoạch của tổ đó; zone đã đổ BT tính 100%, cốp pha tính xong khi thép đã nghiệm thu. <b>Quân cần</b> = khối lượng còn lại ÷ năng suất ÷ số ngày còn đến ngày đổ. Dòng đỏ = quân KH các ngày còn lại không đủ làm hết khối lượng còn lại. Hầm B1 tính trên khối lượng còn lại tại 19/11.</div>`;
+  h+=`<details class="tdmd" data-k="calc-ov"><summary>Cách tính các con số</summary><div class="tdn"><b>Kế hoạch</b> lấy từ file bố trí quân REV49 (19/11). <b>Khối lượng đã làm</b> = số quân thực tế các ngày đã qua × năng suất theo kế hoạch của tổ đó; zone đã đổ BT tính 100%, cốp pha tính xong khi thép đã nghiệm thu. <b>Quân cần</b> = khối lượng còn lại ÷ năng suất ÷ số ngày còn đến ngày đổ. Biểu đồ nhân lực và tiến độ xem ở tab <b>Dashboard</b>.</div></details>`;
+  return h;
 }
 function zoneChips(){const d=todayS();return`<div class="tdz">${zonesF().map(z=>`<button data-zs="${esc(z.k)}" aria-pressed="${z.k===zsel}" style="--c:${COL[zInfo(z,d).st]}">${esc(z.k)}</button>`).join('')}</div>`;}
 function dayGrid(it,d){

@@ -1,4 +1,4 @@
-"""Hồ sơ khác (vật liệu, RFI, RFA/RFC) -> data/hosokhac.json + chunk data/c/eh<key>_<n>.txt (12 trang/gói, như Thiết bị).
+"""RFI/RFC (File trình, File duyệt) -> data/hosokhac.json + chunk data/c/eh<key>_<n>.txt (12 trang/gói, như Thiết bị).
 Dùng: python3 add_hosokhac.py <thư mục 09_HO_SO_KHAC đã stage>. Chạy lại được: tài liệu đã có (theo tên file) được giữ nguyên."""
 import pymupdf,json,re,io,struct,hashlib,os,sys,subprocess,tempfile
 from PIL import Image
@@ -9,12 +9,9 @@ D=json.load(open(J)) if os.path.exists(J) else {'docs':[],'pages':[]}
 v=json.load(open(R+'/version.json'))
 have={d['file'] for d in D['docs']}
 def cat_of(rel):
-    r=rel.replace('\\','/')
-    if r.startswith('4-4'): return 'Vật liệu',('Đã duyệt' if 'DUY' in r.split('/')[1].upper() and 'KHONG' not in r.split('/')[1].upper() else 'Không duyệt'),''
-    if r.startswith('4-5'): return 'RFI',('Gửi đi' if 'GUI' in r.split('/')[1].upper() else 'Phản hồi'),''
-    if r.startswith('4-6'):
-        p=r.split('/');return 'RFA / RFC',('Không duyệt' if 'KHONG' in p[1].upper() else 'Đã duyệt'),(p[2] if len(p)>3 else '')
-    return 'Khác','',''
+    # <thư mục gốc>/<RFI|RFC>/<File trinh|File duyet>/file.pdf
+    p=rel.replace('\\','/').split('/')
+    return p[0],('File duyệt' if 'duyet' in p[1].lower() else 'File trình'),''
 def ocr(im):
     try:
         with tempfile.NamedTemporaryFile(suffix='.png') as f:
