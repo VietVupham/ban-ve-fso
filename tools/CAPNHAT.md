@@ -87,3 +87,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 2. Drive `G:\My Drive\1. VPM - QL dự án`: liệt kê đệ quy, lấy file có mtime > mốc `checked` trong tools/manifest.json: 02_SHOP (thực hiện/duyệt/CMT), 03_BPTC, 04_DAT_HANG_THEP, 05_QR (đợt mới), 06_QAQC, 07_QS, 08_THIET_BI. Bỏ qua Thumbs.db.
 3. Làm theo từng mục ở trên; tên file có dấu '~' không stage được (đổi tên trên Drive).
 4. Xong: cập nhật `checked` trong tools/manifest.json = giờ quét, tăng V sw.js, đổi updated version.json, commit + push, báo cáo những gì đổi và những gì chưa làm được.
+- bv-v76 (12/12): mục Thiết kế (Sổ theo dõi thiết kế) bị KHOÁ (thêm 'td' vào LOCKED, cần tên BCH + mật khẩu). Chủ app xem Sổ ở link claude.ai hằng ngày; app không còn nhận dữ liệu email. Hai tác vụ 7h/13h chỉ còn quét email + ghi Sổ trên link (đã bỏ Bước 3 đồng bộ sang app). Tab 'Bản vẽ thiết kế' vẫn cập nhật từ ổ D khi chủ app báo.
