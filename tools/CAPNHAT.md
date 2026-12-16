@@ -98,3 +98,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - BPTC: 029.A, 033.A đã duyệt; thêm 040 (thử tải cốp pha sàn T1); bỏ bản "đang trình" cũ.
 - Báo cáo ngày 147 (15/12); Sổ kho 15/12/2026.
 - QR: thêm đợt 11 (815 tem); dựng lại vị trí + zone tầng 1 theo layout rev 04, ưu tiên vị trí/tên dầm.
+
+## 2026-12-16 20:30 · bv-v81
+- BPTC: thêm MOS.029.A bản không có thẩm tra (47 trang) bên cạnh bản có thẩm tra (181 trang).
