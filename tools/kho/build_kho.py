@@ -28,7 +28,7 @@ for ma in order:
         if it[k]==int(it[k]):it[k]=int(it[k])
     it['m'].sort(key=lambda z:z[0],reverse=True);out.append(it)
 last=max(m[0] for it in out for m in it['m'])
-j=dict(updated=last,file='FSO_Sổ kho_30-11-2026',items=out)
+j=dict(updated=last,file='FSO_Sổ kho_15-12-2026',items=out)
 s=json.dumps(j,ensure_ascii=False,separators=(',',':'))
 R='/home/claude/ban-ve-fso'
 open(R+'/data/sokho.json','w').write(s)
