@@ -101,3 +101,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## 2026-12-16 20:30 · bv-v81
 - BPTC: thêm MOS.029.A bản không có thẩm tra (47 trang) bên cạnh bản có thẩm tra (181 trang).
+
+## 18/12/2026 (bv-v82)
+- BPTC: thay MB Logistic T1 bằng bản REV02 (261218. MB LOGISTIC T1.pdf, nguồn OneDrive 45. ODC/02. BPTC/37. MB logistic T1/02. REV02), key 359fe06af1, bỏ bản 261205 (8918405b06). Script: tools/pipeline/upd_logistic.py.
