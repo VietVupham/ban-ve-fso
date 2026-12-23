@@ -104,3 +104,9 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## 18/12/2026 (bv-v82)
 - BPTC: thay MB Logistic T1 bằng bản REV02 (261218. MB LOGISTIC T1.pdf, nguồn OneDrive 45. ODC/02. BPTC/37. MB logistic T1/02. REV02), key 359fe06af1, bỏ bản 261205 (8918405b06). Script: tools/pipeline/upd_logistic.py.
+
+## 23/12/2026 (bv-v83)
+- Thiết kế: thêm bộ 261412 'MEP Early Work hầm B1–B4' (12 trang: lỗ mở sàn 20-210.1/.2, 20-211, 20-212, 20-213; lỗ mở vách 21-210…213; nối đất 22-211; chi tiết điển hình 30-310/311; bản vẽ 11–14/12, email 16/12, lưu 19/12; chưa có số rev). Script: tools/pipeline/add_d261412.py. Không gửi thông báo (chờ chủ app).
+- Shop: thêm STR.016 (thép dầm Zone 2.2 + 3.1 tầng 1) bản scan TVGS duyệt 19/12, 48 trang (chunk s016d_0..5, OCR vie+eng). Script: tools/pipeline/add_s016d.py. Có ghi chú tay của TVGS trên trang 3 (danh mục) và trang 48.
+- BPTC: thêm 2 mặt bằng chia Zone (mạch ngừng): hầm B2 (261208) và tầng 1 cập nhật (261210), cat Cốp pha - Bê tông, 'Đang trình'. Script: tools/pipeline/add_zone.py. MOS.032.A (Đợt 2 REV01, lưu lại 19/12) trùng bản đã có, bỏ qua.
+- Sổ theo dõi thiết kế (claude.ai) đã có gói r1208 và r1216; không cần đổi mã.
