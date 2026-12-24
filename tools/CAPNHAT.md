@@ -120,3 +120,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## 2026-12-24 11:31 · bv-v87
 - Trợ lý chat trong app trả lời qua máy trợ lý (Claude Code) bằng hộp thư Supabase (chat_ask/chat_get); không trả lời kịp thì hiện kết quả tìm kiếm + nút Zalo.
+
+## 2026-12-24 13:37 · bv-v88
+- Bỏ bong bóng chat trợ lý khỏi app (không nạp chat.js nữa).
