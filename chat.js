@@ -7,11 +7,12 @@ const EP='https://ppdxqcrckbwckqzumlwy.supabase.co/functions/v1/chat',KEY='sb_pu
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STOP=new Set('la cua va cho cac co khong bao nhieu the nao gi khi o trong theo duoc can may hay biet ve tai den tu mot nhung nay do voi de thi se da dang ra vao len xuong sao tren duoi hoac nhu neu thay hoi minh toi em anh ban oi vay a nhe nhi giup cho'.split(' '));
 const SUG=['Zone nào đang chậm tiến độ?','Khi nào đổ bê tông Z3.2?','Hôm nay quân kế hoạch và thực tế bao nhiêu?','Biện pháp cốp pha đất dùng xà gồ bước bao nhiêu?','Thép về công trường khi nào?'];
-let IDX=null,MSG=[],busy=false,HIST=[],aiOff=false,WHO='';
+let IDX=null,MSG=[],busy=false,HIST=[],aiOff=true,WHO='';
 try{WHO=localStorage.getItem('bv_who')||''}catch(e){}
 const isQ=q=>/\?|bao nhieu|khi nao|o dau|\bnao\b|\bsao\b|\bgi\b|khong|the nao|bao lau|\bmay\b|cho toi|\btim\b|\bmo\b|\bxem\b/.test(normQ(q));
 const wantSrc=q=>/tim|ban ve nao|o dau|trang|mo |lien quan|tai lieu|xem |danh muc|dau muc|ban ve|bptc|shop/.test(normQ(q));
 let tdp=null;const loadTD=()=>window.TD&&window.TD.facts?Promise.resolve():(tdp=tdp||new Promise(r=>{const e=document.createElement('script');e.src='tiendo.js?v=12';e.onload=r;e.onerror=r;document.head.appendChild(e);}));
+const ZL='https://zaloapp.com/qr/p/4zfg5u4ex8ho?src=qr';
 const dev=()=>{try{return localStorage.getItem('bv_vid')||localStorage.getItem('td_dev')||'anon'}catch(e){return'anon'}};
 
 function css(){if($('#cbcss'))return;const s=document.createElement('style');s.id='cbcss';s.textContent=`
@@ -188,16 +189,18 @@ async function ask(q){
       else if(j.err==='no_key'||resp.status===404){aiOff=true;note='Chưa bật AI, dưới đây là kết quả tìm kiếm trong tài liệu.';}
       else note='AI đang bận, dưới đây là kết quả tìm kiếm trong tài liệu.';
     }catch(e){note=navigator.onLine?'AI đang bận, dưới đây là kết quả tìm kiếm trong tài liệu.':'Đang mất mạng, dưới đây là kết quả tìm kiếm trong dữ liệu đã lưu.';}
-  }else note='Dưới đây là kết quả tìm kiếm trong tài liệu.';
+  }else note='Dưới đây là kết quả tìm kiếm trong tài liệu. Cần trả lời kỹ hơn thì hỏi trợ lý trên Zalo.';
   const m=MSG.length;let h='';
   if(ai)h+=`<div>${fmt(ai,m)}</div>`;
   if(facts&&!ai)h+=`<div class="f"><b>Số liệu tiến độ</b><br>${facts.map(E).join('<br>')}</div>`;
   if(!ai&&!facts&&!rt.res.length)h+='<div>Tôi chưa tìm thấy nội dung phù hợp. Thử hỏi bằng từ khóa cụ thể hơn (số hiệu bản vẽ, tên cấu kiện, tên zone).</div>';
   if(!ai&&rt.res.length&&!facts)h+=`<div class="n" style="margin-top:0">${note||''}</div>`;else if(note&&!(facts&&!ai&&0))h+=`<div class="n">${note}</div>`;
+  if(!ai)h+=`<button type="button" class="zl" data-zq="${E(q)}" style="margin-top:8px;border:0;border-radius:8px;background:#0068ff;color:#fff;padding:8px 12px;font-size:14px">Hỏi trợ lý trên Zalo</button><div class="n" style="margin-top:4px">Câu hỏi sẽ được chép sẵn, bạn chỉ cần dán vào Zalo.</div>`;
   MSG.push({r:'b',h,src:(facts&&!ai)?[]:rt.res,show:!ai||wantSrc(q),T:rt.t,q,ai:!!ai});
   HIST.push({q,a:ai||(facts?facts.join(' '):'')});if(HIST.length>4)HIST.shift();
   busy=false;render();
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.zl');if(!b)return;const q=b.getAttribute('data-zq')||'';try{navigator.clipboard.writeText(q)}catch(x){}window.open(ZL,'_blank','noopener');});
 const go=()=>{if(document.body)ui();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
