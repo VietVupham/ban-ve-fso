@@ -110,3 +110,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 - Shop: thêm STR.016 (thép dầm Zone 2.2 + 3.1 tầng 1) bản scan TVGS duyệt 19/12, 48 trang (chunk s016d_0..5, OCR vie+eng). Script: tools/pipeline/add_s016d.py. Có ghi chú tay của TVGS trên trang 3 (danh mục) và trang 48.
 - BPTC: thêm 2 mặt bằng chia Zone (mạch ngừng): hầm B2 (261208) và tầng 1 cập nhật (261210), cat Cốp pha - Bê tông, 'Đang trình'. Script: tools/pipeline/add_zone.py. MOS.032.A (Đợt 2 REV01, lưu lại 19/12) trùng bản đã có, bỏ qua.
 - Sổ theo dõi thiết kế (claude.ai) đã có gói r1208 và r1216; không cần đổi mã.
+
+## 24/12/2026 (bv-v84)
+- Thiết kế: thay bộ 261216 bằng bản đã phát hành 261218 (cùng Rev 14/12, 8 trang) – tools/pipeline/rep_d261218.py. Sổ: RELEASES r1216 đổi tên thư mục 261218 (Đã phát hành), thêm r1214ew Early Work MEP (stk-v14). Gửi thông báo đẩy.
