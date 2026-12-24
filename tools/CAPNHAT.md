@@ -113,3 +113,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## 24/12/2026 (bv-v84)
 - Thiết kế: thay bộ 261216 bằng bản đã phát hành 261218 (cùng Rev 14/12, 8 trang) – tools/pipeline/rep_d261218.py. Sổ: RELEASES r1216 đổi tên thư mục 261218 (Đã phát hành), thêm r1214ew Early Work MEP (stk-v14). Gửi thông báo đẩy.
+- 24/12 (bv-v85): Thiết kế thêm KT tầng 1 Podium (FSO_Kien truc_L1_261218, key 261218kt) – add_d261218kt.py; sổ thêm r1218kt (stk-v15). Không gửi thông báo.
