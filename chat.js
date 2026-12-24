@@ -7,7 +7,7 @@ const EP='https://ppdxqcrckbwckqzumlwy.supabase.co/functions/v1/chat',KEY='sb_pu
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STOP=new Set('la cua va cho cac co khong bao nhieu the nao gi khi o trong theo duoc can may hay biet ve tai den tu mot nhung nay do voi de thi se da dang ra vao len xuong sao tren duoi hoac nhu neu thay hoi minh toi em anh ban oi vay a nhe nhi giup cho'.split(' '));
 const SUG=['Zone nào đang chậm tiến độ?','Khi nào đổ bê tông Z3.2?','Hôm nay quân kế hoạch và thực tế bao nhiêu?','Biện pháp cốp pha đất dùng xà gồ bước bao nhiêu?','Thép về công trường khi nào?'];
-let IDX=null,MSG=[],busy=false,HIST=[],aiOff=true,WHO='';
+let IDX=null,MSG=[],busy=false,HIST=[],aiOff=false,WHO='';
 try{WHO=localStorage.getItem('bv_who')||''}catch(e){}
 const isQ=q=>/\?|bao nhieu|khi nao|o dau|\bnao\b|\bsao\b|\bgi\b|khong|the nao|bao lau|\bmay\b|cho toi|\btim\b|\bmo\b|\bxem\b/.test(normQ(q));
 const wantSrc=q=>/tim|ban ve nao|o dau|trang|mo |lien quan|tai lieu|xem |danh muc|dau muc|ban ve|bptc|shop/.test(normQ(q));
@@ -181,15 +181,23 @@ async function ask(q){
     try{
       if(unl()&&window.TD){sum=(wa?'WORKDONE: '+wa.join(' ')+'\n':'')+(await window.TD.facts());}
       const pass=rt.res.slice(0,6).map((r,i)=>{const d=describe(r);return{n:i+1,title:d.t,where:d.w,text:plain(r,rt.t)};});
-      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),16000);
-      const resp=await fetch(EP,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({q,pass,facts:sum,hist:HIST.slice(-2),who:WHO,dev:dev()})});clearTimeout(to);
-      const j=await resp.json().catch(()=>({}));
-      if(resp.ok&&j.ok&&j.answer){ai=j.answer;if(j.left!=null&&j.left<=20)note=`Còn ${j.left} câu hỏi AI hôm nay (dùng chung cho cả đội).`;}
-      else if(j.err==='quota'||j.err==='limit'){note='Cả đội đã dùng hết lượt hỏi AI hôm nay, dưới đây là kết quả tìm kiếm. Mai sẽ hỏi AI được lại.';}
-      else if(j.err==='no_key'||resp.status===404){aiOff=true;note='Chưa bật AI, dưới đây là kết quả tìm kiếm trong tài liệu.';}
-      else note='AI đang bận, dưới đây là kết quả tìm kiếm trong tài liệu.';
+      const R='https://ppdxqcrckbwckqzumlwy.supabase.co/rest/v1/rpc/',HD={'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY};
+      const ctx=(sum?'SỐ LIỆU TIẾN ĐỘ: '+sum+'\n':'')+(HIST.length?'HỎI TRƯỚC: '+HIST.slice(-2).map(h=>h.q).join(' | ')+'\n':'')+pass.map(p=>`[${p.n}] ${p.title} (${p.where}): ${p.text}`).join('\n');
+      const r1=await fetch(R+'chat_ask',{method:'POST',headers:HD,body:JSON.stringify({p_dev:dev(),p_who:WHO,p_q:q,p_ctx:ctx})});
+      const id=await r1.json().catch(()=>null);
+      if(!r1.ok||typeof id!=='string'){const m=(id&&id.message)||'';note=m==='limit'?'Bạn đã hỏi trợ lý đủ lượt hôm nay, dưới đây là kết quả tìm kiếm. Mai hỏi tiếp được.':'Trợ lý đang bận, dưới đây là kết quả tìm kiếm trong tài liệu.';}
+      else{
+        const t0=Date.now();let st='new';
+        while(Date.now()-t0<90000){
+          await new Promise(r=>setTimeout(r,2500));
+          const r2=await fetch(R+'chat_get',{method:'POST',headers:HD,body:JSON.stringify({p_id:id,p_dev:dev()})});
+          const j=await r2.json().catch(()=>[]);const x=Array.isArray(j)?j[0]:null;
+          if(x){st=x.status;if(st==='done'&&x.a){ai=x.a;break;}if(st==='error')break;}
+        }
+        if(!ai)note='Trợ lý chưa trả lời kịp (máy trợ lý có thể đang tắt), dưới đây là kết quả tìm kiếm trong tài liệu.';
+      }
     }catch(e){note=navigator.onLine?'AI đang bận, dưới đây là kết quả tìm kiếm trong tài liệu.':'Đang mất mạng, dưới đây là kết quả tìm kiếm trong dữ liệu đã lưu.';}
-  }else note='Dưới đây là kết quả tìm kiếm trong tài liệu. Cần trả lời kỹ hơn thì hỏi trợ lý trên Zalo.';
+  }else note='Dưới đây là kết quả tìm kiếm trong tài liệu. ';
   const m=MSG.length;let h='';
   if(ai)h+=`<div>${fmt(ai,m)}</div>`;
   if(facts&&!ai)h+=`<div class="f"><b>Số liệu tiến độ</b><br>${facts.map(E).join('<br>')}</div>`;

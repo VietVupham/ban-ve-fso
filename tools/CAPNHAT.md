@@ -117,3 +117,6 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 ## 2026-12-24 11:23 · bv-v86
 - Trợ lý chat trong app: bỏ AI miễn phí trên Supabase; vẫn tìm trang liên quan + số liệu tiến độ trong app, câu cần AI thì nút "Hỏi trợ lý trên Zalo" chép sẵn câu hỏi và mở Zalo bot.
+
+## 2026-12-24 11:31 · bv-v87
+- Trợ lý chat trong app trả lời qua máy trợ lý (Claude Code) bằng hộp thư Supabase (chat_ask/chat_get); không trả lời kịp thì hiện kết quả tìm kiếm + nút Zalo.
