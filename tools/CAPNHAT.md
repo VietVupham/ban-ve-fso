@@ -126,4 +126,4 @@ Tem có "1F" / "TẦNG 1" trong tên đơn hàng hoặc cấu kiện bắt đầ
 
 - 2026-12-24 21:xx: thêm bộ 261224 Kết cấu hầm B2 cập nhật (8 tờ), bv-v89, có thông báo.
 
-- 2026-12-25: thêm tab Mô hình 3D (4 mô hình Autodesk Viewer, giữ iframe khi chuyển tab), bv-v90, không thông báo.
+- 2026-12-25: thêm mục Mô hình 3D (bv-v90 thử nhúng iframe; bv-v91 chuyển thành mục riêng trong menu, dạng thẻ mở Autodesk Viewer vì viewer.autodesk.com chặn nhúng: X-Frame-Options DENY).
