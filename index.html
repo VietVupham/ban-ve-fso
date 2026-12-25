@@ -141,6 +141,15 @@ body.dept header{padding-bottom:8px}
 @media(min-width:1500px){main{max-width:1600px}}
 .tdbar{display:flex;line-height:1.25;align-items:center;gap:10px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);min-height:36px}.tdupb{flex:none;background:var(--acc2);color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px;text-decoration:none}
 @media(min-width:1000px){#tdf{height:calc(100dvh - 152px)}}
+#m3d{display:none;flex-direction:column;background:var(--card);height:calc(100dvh - var(--m3t,150px))}#m3d.on{display:flex}
+.m3b{display:flex;gap:6px;align-items:center;padding:8px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);flex:none}
+.m3c{flex:none;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.m3c[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.m3o{flex:none;margin-left:auto;font-size:13px;font-weight:700;color:var(--acc);text-decoration:none;white-space:nowrap;padding:7px 4px}
+.m3w{position:relative;flex:1;min-height:0}.m3w iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#f4f5f6}.m3w iframe.on{visibility:visible}
+.m3l{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px;pointer-events:none}.m3l.off{display:none}
+.m3s{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:m3r .8s linear infinite}@keyframes m3r{to{transform:rotate(360deg)}}
+body.m3on{overflow:hidden}body.m3on #app{display:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -155,6 +164,7 @@ body.dept header{padding-bottom:8px}
     <button class="tab" role="tab" data-t="rfx">RFI/RFC</button>
     <button class="tab" role="tab" data-t="design">Bản vẽ thiết kế</button>
     <button class="tab" role="tab" data-t="order">Đặt hàng thép</button>
+    <button class="tab" role="tab" data-t="m3d">Mô hình 3D</button>
   </div>
 </header>
 <div id="ins"><span id="inst">Cài app về điện thoại để mở nhanh, dùng cả khi mất mạng.</span><span><button id="insb">📲 Cài đặt</button> <button id="insx" aria-label="Để sau">✕</button></span></div>
@@ -172,6 +182,7 @@ body.dept header{padding-bottom:8px}
 </nav>
 <div id="pp"><div class="bx"><h3>🔔 Bật thông báo?</h3><p>Nhận thông báo ngay trên điện thoại khi có <b>bản vẽ shop / biện pháp thi công mới</b>. Có thể tắt bất cứ lúc nào trong cài đặt máy.</p><button class="y" id="ppy" type="button">Bật thông báo</button><button class="n" id="ppn" type="button">Để sau</button></div></div>
 <main id="app"><div class="empty">Đang tải dữ liệu…</div></main>
+<section id="m3d" aria-label="Mô hình 3D"></section>
 
 <div id="qro"><div class="ql">Đang mở Tra thép QR…</div></div>
 <div id="ov"><div class="bx" id="ovb"></div></div>
@@ -475,6 +486,7 @@ const GUIDE=[
 ['☰ Menu bộ phận',`<p>Bấm nút <b>☰</b> bên trái ô tìm kiếm, bảng bộ phận trượt ra:</p><ul><li><b>Thiết Kế</b>: sổ theo dõi thiết kế (bộ bản vẽ phát hành, bản thay đổi, RFI).</li><li><b>Shop / BPTC</b>: bản vẽ shop, biện pháp thi công, tra thép QR, bản vẽ thiết kế, đặt hàng thép.</li><li><b>QA/QC</b>, <b>Kế hoạch &amp; Tiến độ</b> (có khoá, cần mật khẩu dự án), <b>QS</b> (khoá, đang xây dựng), <b>Thiết bị</b> (đang xây dựng).</li><li><b>🏠 Trang chủ</b>: danh sách dự án.</li><li><b>Dashboard</b> (có khoá): biểu đồ tổng hợp theo tầng, chạm vào biểu đồ để xem số chi tiết.</li><li><b>Hướng dẫn sử dụng</b>: trang này, nằm cuối menu.</li></ul>`],
 ['📅 Kế hoạch &amp; Tiến độ',`<p>Mặc định mở <b>Tầng 1</b>; đổi tầng ở ô <b>Tầng</b> trên cùng (Tầng 1, Hầm B1 hoặc Tất cả chia theo tầng). Các tab:</p><ul><li><b>Tổng quan</b>: số zone đã đổ BT, khối lượng đã làm, việc hôm nay, zone chậm.</li><li><b>Zone</b>: mỗi zone một thẻ gồm cốp pha sàn, thép sàn, cột, vách bể. Bấm <i>Từng ngày</i> để xem 4 dòng: Quân KH, Quân thực tế, <b>Quân cần để kịp</b> và KL. Quy tắc dòng "cần để kịp": ngày có quân thực tế thì lấy số thực tế; ngày đã qua chưa có số thì lấy theo kế hoạch; ngày tới thì tính lại theo định mức từ khối lượng còn lại. Zone đã quá ngày đổ thì cộng thêm các <b>ngày chậm</b> (chọn 2/3/5/7 ngày ở ô phía trên) và tính quân cần để kịp trong cửa sổ đó. Zone chậm có dòng <b>Nguyên nhân chậm</b> bên dưới.</li><li><b>Nhân lực</b>: biểu đồ quân KH và thực tế, bảng quân theo tổ (VGC, GDcons, Trọng, Đức Thịnh, Út, Chính, Trần Đình).</li><li><b>KH T1–B4</b>: kế hoạch mục 10 gồm bảng điều quân T1, kế hoạch đào đất B2, ngày đào xong và đổ BT của B2, B3, B4, mốc so với tiến độ duyệt và 6 trang bản gốc.</li><li><b>Tính định mức</b>: nhập diện tích sàn, ngày bắt đầu và ngày đổ BT, app tính quân cốp pha, cốt thép mỗi ngày và so diện tích với bản vẽ (cảnh báo nếu lệch trên 3%).</li></ul>`],
 ['📈 Dashboard',`<p>Chọn tầng ở thanh lọc trên cùng (mặc định <b>T1</b>, đổi sang B1, B2, B3, B4 hoặc Tất cả). Mọi số liệu, biểu đồ và bảng đều chia theo tầng đã chọn. Chạm vào ô số, cột, lát tròn hoặc điểm trên biểu đồ để xem số chi tiết; chạm lại hoặc chạm ra ngoài để đóng.</p>`],
+['🧊 Tab Mô hình 3D',`<p>Nằm trong <b>Shop / BPTC</b>: xem trực tiếp 4 mô hình kết cấu 3D (Autodesk Viewer, không cần đăng nhập): Hầm &amp; Thân, Vành khăn, Lỗ mở BP, Vách lõi. Bấm tên mô hình ở thanh trên để chuyển; mô hình đã mở được giữ lại nên chuyển qua lại không phải tải lại. Dùng 1 ngón để xoay, 2 ngón để thu phóng/di chuyển. Nút <b>Toàn màn hình ↗</b> mở mô hình trong trình duyệt. Cần có mạng.</p>`],
 ['📑 Tab RFI / RFC',`<p>Nằm trong <b>Shop / BPTC</b>: danh sách RFI và RFC của dự án, bấm vào một hồ sơ để mở file PDF ngay trong app.</p>`],
 ['🔎 Tìm kiếm',`<p>Gõ từ khoá vào ô tìm kiếm rồi bấm <b>Tìm</b>: số hiệu bản vẽ, tên cấu kiện (ví dụ <i>HB1A</i>, <i>C12</i>), tên hạng mục, số MOS... App tìm trong cả nội dung chữ của bản vẽ và BPTC.</p><p>Mỗi kết quả có nhãn nguồn (SHOP · THỰC HIỆN, SHOP · DUYỆT, BPTC, THIẾT KẾ). Bấm vào kết quả để mở đúng trang.</p>`],
 ['📐 Tab Shop drawing',`<p>Có hai tab con:</p><ul><li><b>File thực hiện</b>: file PDF thực hiện của shop, nét hơn, dùng tra cứu hằng ngày. Bộ chưa có bản duyệt ghi <b>Đang trình</b>.</li><li><b>Bản duyệt</b>: bản scan có ký duyệt của TVGS/CĐT (mờ hơn, có thêm phiếu phê duyệt ở đầu bộ).</li></ul><p>Chọn <b>Khu vực thi công</b> (Zone) và <b>Hạng mục</b> (cột vách, dầm, sàn...) để lọc. Bộ mới nhất nằm trên cùng; bấm tên bộ để mở danh sách trang, bấm một dòng để xem bản vẽ. Trang có dòng <b>⚠ check lại thiết kế cập nhật</b> nghĩa là thiết kế đã có cập nhật sau khi shop phát hành, cần đối chiếu bản thiết kế mới nhất. Nút <b>⬇ Tải PDF cả bộ</b> tạo file PDF về máy.</p><p><b>Lưu ý:</b> khi thi công, ưu tiên theo bản đã duyệt; file thực hiện chỉ để xem rõ hơn.</p>`],
@@ -489,7 +501,21 @@ const GUIDE=[
 function guideHtml(){return '<div class="gd"><h2>Hướng dẫn sử dụng</h2><p class="gs">Bấm vào từng mục để xem. Dành cho anh em mới dùng app.</p>'+GUIDE.map((g,i)=>`<details class="gi"${i<2?' open':''}><summary>${g[0]}</summary><div>${g[1]}</div></details>`).join('')+'</div>';}
 function updLock(){const u=isUnl();document.querySelectorAll('.di').forEach(b=>{if(!LOCKED.includes(b.dataset.dept))return;let k=b.querySelector('.lk');if(!k){k=document.createElement('span');k.className='lk';k.style.cssText='margin-left:auto;font-size:16px;flex:none';b.appendChild(k)}k.textContent=u?'🔓':'🔒';k.title=u?'Đã mở khóa':'Đang khóa'});let c=$('#usrc');if(!c){c=document.createElement('div');c.id='usrc';c.style.cssText='padding:10px 14px;font-size:13px;color:var(--mut,#667);display:flex;gap:8px;align-items:center;flex-wrap:wrap';$('#dr').appendChild(c)}const n=getUsr();c.innerHTML=u?'👤 <b>'+esc(n)+'</b> <button id="lgo" type="button" style="border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;cursor:pointer;color:inherit">Đăng xuất</button>':'🔒 Chưa đăng nhập BCH';const l=$('#lgo');if(l)l.onclick=()=>{track('logout');try{localStorage.removeItem('bv_usr');localStorage.removeItem('bv_unl_'+state.proj)}catch(e){}_un={};render()}}
 let _lastSec='';
-function render(){try{document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));updLock();if(isUnl()&&LOCKED.includes(state.dept)&&_lastSec!==state.dept){_lastSec=state.dept;track('enter',state.dept)}}catch(e){}
+const M3=[["00", "Kết cấu 3D Hầm & Thân", "https://autode.sk/4AMx2bo", "dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6YTM2MHZpZXdlci1wcm90ZWN0ZWQvdDE3OTgxODc0NzZfNDE1NTkyMTEtNzk2Ny00NjRmLWIyMzYtOWU4ZDM2NTMxN2ZiLmR3Zng"], ["01", "Phần hầm – Vành khăn", "https://autode.sk/4DlLpG3", "dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6YTM2MHZpZXdlci1wcm90ZWN0ZWQvdDE3OTgxODc0NDNfMzNmYmQ2NDQtNDEwZi00MTM1LWIwNWUtMTE4NTlmYWJhNzE3LmR3Zng"], ["02", "Phần hầm – Lỗ mở BP", "https://autode.sk/4lw2Kpf", "dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6YTM2MHZpZXdlci1wcm90ZWN0ZWQvdDE3OTgxODc4NzVfZDFhNTU0YzAtZmZkMS00M2YzLTllNDQtNDk1MzI2YTY5M2QyLmR3Zng"], ["03", "Phần hầm – Vách lõi", "https://autode.sk/4B4BanU", "dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6YTM2MHZpZXdlci1wcm90ZWN0ZWQvdDE3OTgxODc2MzBfYTNkNGMyMWQtNTBkZi00NWYwLWFkYWQtNjM0NzYwOTVlMWQ3LmR3Zng"]];let m3cur=null;
+function m3show(on){const el=$('#m3d');document.body.classList.toggle('m3on',on);el.classList.toggle('on',on);if(!on)return;
+  window.scrollTo(0,0);m3fit();
+  if(!el.dataset.ok){el.dataset.ok=1;el.innerHTML='<div class="m3b">'+M3.map((m,i)=>`<button class="m3c" type="button" data-m3="${i}" aria-pressed="false">${m[0]}. ${esc(m[1])}</button>`).join('')+'<a class="m3o" id="m3o" target="_blank" rel="noopener">Toàn màn hình ↗</a></div><div class="m3w" id="m3w"><div class="m3l" id="m3l"><div class="m3s"></div><span>Đang tải mô hình 3D…</span></div></div>';
+    el.querySelectorAll('[data-m3]').forEach(b=>b.onclick=()=>m3pick(+b.dataset.m3));}
+  m3pick(m3cur==null?(+(localStorage.getItem('bv_m3')||0)||0):m3cur);}
+function m3pick(i){if(!M3[i])i=0;m3cur=i;try{localStorage.setItem('bv_m3',i)}catch(e){}
+  const w=$('#m3w'),l=$('#m3l');document.querySelectorAll('[data-m3]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m3===i)));$('#m3o').href=M3[i][2];
+  let f=w.querySelector('iframe[data-i="'+i+'"]');
+  if(!f){f=document.createElement('iframe');f.dataset.i=i;f.title=M3[i][1];f.allow='fullscreen; xr-spatial-tracking';f.setAttribute('allowfullscreen','');f.src='https://viewer.autodesk.com/id/'+M3[i][3];f.onload=()=>{f.dataset.ld=1;if(m3cur===i)l.classList.add('off')};w.appendChild(f);try{track('view','Mô hình 3D '+M3[i][0])}catch(e){}}
+  w.querySelectorAll('iframe').forEach(x=>x.classList.toggle('on',x===f));l.classList.toggle('off',!!f.dataset.ld);
+  const b=document.querySelector('[data-m3="'+i+'"]');if(b)b.scrollIntoView({inline:'nearest',block:'nearest'});}
+function m3fit(){try{const el=$('#m3d');el.style.setProperty('--m3t',Math.max(0,Math.round(el.getBoundingClientRect().top))+'px')}catch(e){}}
+window.addEventListener('resize',()=>{if(document.body.classList.contains('m3on'))m3fit()});try{new MutationObserver(()=>{if(document.body.classList.contains('m3on'))m3fit()}).observe(document.getElementById('ins'),{attributes:true,attributeFilter:['style','class','hidden']})}catch(e){}
+function render(){m3show(false);try{document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));updLock();if(isUnl()&&LOCKED.includes(state.dept)&&_lastSec!==state.dept){_lastSec=state.dept;track('enter',state.dept)}}catch(e){}
   document.body.classList.toggle('dept',state.dept!=='sb');
   if(state.dept==='hd'){$('#app').innerHTML=guideHtml();document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
   if(state.dept==='td'&&isUnl()){;$('#app').innerHTML='<div class="tdbar"><span>Thông tin thiết kế (RFI, công văn, hồ sơ): xem tại link Sổ theo dõi thiết kế trên claude.ai</span></div><iframe id="tdf" title="Sổ theo dõi thiết kế" src="https://vietvupham.github.io/so-thiet-ke/?web=1" allow="clipboard-write; fullscreen"></iframe><a class="tdo" href="https://vietvupham.github.io/so-thiet-ke/?web=1" target="_blank" rel="noopener">Mở toàn màn hình ↗</a>';document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
@@ -502,6 +528,7 @@ function render(){try{document.querySelectorAll('.di').forEach(b=>b.setAttribute
   if(state.dept!=='sb'){const n={qs:['📊','QS'],eq:['🏗️','Thiết bị']}[state.dept];$('#app').innerHTML=`<div class="soon"><div class="ic">${n[0]}</div><h2>Bộ phận ${n[1]}</h2><div>Mục này đang được xây dựng. Sẽ cập nhật sau khi bạn gửi nội dung cho bộ phận này.</div></div>`;document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));return;}
   document.querySelectorAll('.di').forEach(b=>b.setAttribute('aria-current',String(b.dataset.dept===state.dept)));
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(!state.q&&b.dataset.t===state.tab)));
+  if(!state.q&&state.tab==='m3d'){m3show(true);return;}
   $('#app').innerHTML = state.q ? renderSearch() : (state.tab==='rfx'?renderRfx():state.tab==='shop'?renderShop():state.tab==='design'?renderDesign():state.tab==='order'?renderOrder():renderBptc());
   window.scrollTo(0,0);
   try{const t=document.querySelector('.tab[aria-selected=true]');if(t)t.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}
